@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InicioViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.inicio</a> &gt; <span class="el_source">InicioViewModel.kt</span></div><h1>InicioViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.inicio
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.data.usuarios.UsuarioRepository
+
+/**
+ * Inicio y Supervisor tienen una instancia por destino, pero consultan la misma base.
+ * combine reúne oportunidades y avisos; StateFlow publica el resumen que observa la UI.
+ * La asignación se pide al Repository: el ViewModel no actualiza tablas directamente.
+ */
+<span class="fc" id="L17">class InicioViewModel(application: Application) : AndroidViewModel(application) {</span>
+<span class="fc" id="L18">    private val repository = OportunidadRepository()</span>
+<span class="fc" id="L19">    val ejecutivos = UsuarioRepository().ejecutivos()</span>
+<span class="fc" id="L20">        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())</span>
+<span class="fc" id="L21">    private val _uiState = MutableStateFlow(InicioUiState())</span>
+<span class="fc" id="L22">    val uiState = _uiState.asStateFlow()</span>
+
+<span class="fc" id="L24">    init {</span>
+<span class="fc" id="L25">        viewModelScope.launch {</span>
+<span class="fc" id="L26">            try {</span>
+                // Los dos flujos ya tienen alcance por rol en Repository. combine vuelve
+                // a publicar cuando cambia una oportunidad, una tarea o su resolución.
+<span class="fc" id="L29">                combine(repository.observar(), repository.recordatorios(), repository.sinSeguimiento()) { oportunidades, tareas, sinGestion -&gt;</span>
+                    // Triple transporta tres resultados de lectura, sin persistir otra tabla.
+<span class="fc" id="L31">                    Triple(oportunidades, tareas, sinGestion)</span>
+<span class="pc" id="L32">                }.collect { (oportunidades, tareas, sinGestion) -&gt;</span>
+<span class="fc" id="L33">                    _uiState.update {</span>
+<span class="fc" id="L34">                        it.copy(oportunidades = oportunidades,</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">                            sinSeguimiento = sinGestion.filter { pendiente -&gt; oportunidades.any { it.id == pendiente.id } },</span>
+<span class="fc" id="L36">                            recordatorios = tareas.filter { tarea -&gt;</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">                                oportunidades.any { it.id == tarea.oportunidadId }</span>
+<span class="fc" id="L38">                            }, cargando = false)</span>
+                    }
+<span class="fc" id="L40">                }</span>
+<span class="fc" id="L41">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L42">                throw e</span>
+<span class="nc" id="L43">            } catch (_: Exception) {</span>
+<span class="nc" id="L44">                _uiState.update { it.copy(cargando = false, esError = true, mensaje = &quot;No se pudo cargar el resumen comercial&quot;) }</span>
+            }
+<span class="nc" id="L46">        }</span>
+<span class="fc" id="L47">    }</span>
+
+    // ocupado evita enviar dos asignaciones mientras una escritura sigue en curso.
+    fun asignar(id: Int, usuarioId: Int) {
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (_uiState.value.ocupado) return</span>
+<span class="fc" id="L52">        _uiState.update { it.copy(ocupado = true) }</span>
+<span class="fc" id="L53">        viewModelScope.launch {</span>
+<span class="fc" id="L54">            try {</span>
+<span class="fc" id="L55">                repository.asignar(id, usuarioId)</span>
+<span class="fc" id="L56">                _uiState.update { it.copy(ocupado = false, esError = false, mensaje = &quot;Responsable actualizado&quot;) }</span>
+<span class="nc" id="L57">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L58">                throw e</span>
+<span class="fc" id="L59">            } catch (e: Exception) {</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                _uiState.update { it.copy(ocupado = false, esError = true, mensaje = e.message ?: &quot;No se pudo asignar&quot;) }</span>
+            }
+<span class="fc" id="L62">        }</span>
+<span class="fc" id="L63">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

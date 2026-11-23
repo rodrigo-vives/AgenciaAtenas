@@ -6,13 +6,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.catalogos.CatalogoRepository
 import com.agencia.atenas.utils.validacion.validarCatalogo
 
 /*
  * Un contacto exige una organización ya registrada. El selector entrega su id, que se guarda
- * como organizacionId en Room. Las listas se obtienen con stateIn: transforma el Flow de Room
+ * como organizacionId en el backend. Las listas se obtienen con stateIn: transforma el Flow de el backend
  * en un StateFlow con lista vacía inicial. WhileSubscribed(5000) conserva la observación cinco
  * segundos después de perder observadores; evita reinicios breves innecesarios al cambiar la UI.
  * Al guardar con éxito se limpia el borrador; al fallar se mantiene para corregir y reintentar.
@@ -21,13 +20,14 @@ import com.agencia.atenas.utils.validacion.validarCatalogo
 
 /**
  * Mantiene los campos del catálogo, comprueba sus reglas y pide guardar al Repository.
- * Las listas se observan desde Room para mostrar registros nuevos después de guardarlos.
+ * Las listas se observan desde el backend para mostrar registros nuevos después de guardarlos.
  */
 
-// CAMBIO: cada destino obtiene su propia instancia; comparten solo Repository/Room.
+// CAMBIO: cada destino obtiene su propia instancia; comparten solo Repository/el backend.
 class CatalogoViewModel(application: Application) : AndroidViewModel(application) {
     // Repository concentra las operaciones y las comprobaciones de acceso.
-    private val repository = CatalogoRepository(AppDatabase.obtenerBaseDeDatos(application))
+    val ubicaciones by lazy { com.agencia.atenas.ui.ubicaciones.UbicacionesFormulario(viewModelScope) }
+    private val repository = CatalogoRepository()
     val organizaciones = repository.organizaciones().stateIn(viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList())
@@ -41,7 +41,7 @@ class CatalogoViewModel(application: Application) : AndroidViewModel(application
     private val _uiState = MutableStateFlow(CatalogoUiState())
     // La UI observa este flujo; los cambios provocan la recomposición necesaria.
     // asStateFlow no copia los datos ni los guarda en disco: expone el mismo flujo como solo lectura.
-    // La persistencia la hace Room; este estado solo mantiene la información de la pantalla en memoria.
+    // La persistencia la hace el backend; este estado solo mantiene la información de la pantalla en memoria.
     val uiState = _uiState.asStateFlow()
 
     // Recibe la clave de un campo y su texto nuevo. copy conserva el resto del estado.
@@ -64,7 +64,7 @@ class CatalogoViewModel(application: Application) : AndroidViewModel(application
                 "telefono" -> it.copy(telefono = valor)
                 "medio" -> it.copy(medio = valor)
                 "comuna" -> it.copy(comuna = valor)
-                "region" -> it.copy(region = valor)
+                "region" -> it.copy(region = valor, comuna = com.agencia.atenas.data.ubicaciones.comunaAlCambiarRegion(it.region, valor, it.comuna))
                 "sitioWeb" -> it.copy(sitioWeb = valor)
                 "publicoAsociado" -> it.copy(publicoAsociado = valor)
                 "observaciones" -> it.copy(observaciones = valor)
@@ -81,7 +81,7 @@ class CatalogoViewModel(application: Application) : AndroidViewModel(application
     // cuando termina la escritura; si falla, conserva lo que el usuario había ingresado.
     fun guardar(esContacto: Boolean) {
         // Se lee el borrador actual una vez para validar y guardar exactamente esos valores.
-        // Mientras se escribe en Room se deshabilitan las ediciones para evitar envíos simultáneos.
+        // Mientras se escribe en el backend se deshabilitan las ediciones para evitar envíos simultáneos.
         val estadoFormulario = _uiState.value
         if (estadoFormulario.guardando) return
         // Como en el PPT de validaciones: el ViewModel coordina; la función externa
@@ -96,9 +96,9 @@ class CatalogoViewModel(application: Application) : AndroidViewModel(application
         _uiState.update {
             it.copy(guardando = true)
         }
-        // launch inicia una corrutina vinculada al ViewModel. Permite llamar funciones suspend de Room
+        // launch inicia una corrutina vinculada al ViewModel. Permite llamar funciones suspend de el backend
         // sin bloquear la interfaz esperando su resultado. No crea por sí sola un hilo de trabajo nuevo;
-        // Room administra la ejecución de sus consultas suspendidas. Al destruir el ViewModel se cancela.
+        // el backend administra la ejecución de sus consultas suspendidas. Al destruir el ViewModel se cancela.
         viewModelScope.launch {
             try {
                 if (esContacto) {
@@ -123,7 +123,7 @@ class CatalogoViewModel(application: Application) : AndroidViewModel(application
                         observaciones = estadoFormulario.observaciones
                     )
                 }
-                // Limpiar solo después de que Room confirme el guardado.
+                // Limpiar solo después de que el backend confirme el guardado.
                 _uiState.value = CatalogoUiState(mensaje = "Registro guardado correctamente")
             } catch (e: CancellationException) {
                 // Una cancelación al salir no representa un fallo de datos. Se propaga

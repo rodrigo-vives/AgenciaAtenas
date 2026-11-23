@@ -69,7 +69,10 @@ fun Navegacion() {
             ListaScreen(
                 onIrACrear = { navController.navigate("crear") },
                 onIrADetalle = { id -> navController.navigate("detalle/$id") },
-                onCerrarSesion = salir
+                onCerrarSesion = salir,
+                onEditar = { navController.navigate("editar/$it") },
+                onSeguimiento = { navController.navigate("seguimiento/$it") },
+                onVolver = volver
             )
         }
         composable("crear") {

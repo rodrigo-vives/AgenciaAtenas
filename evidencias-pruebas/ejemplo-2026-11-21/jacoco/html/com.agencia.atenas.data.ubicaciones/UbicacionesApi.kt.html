@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UbicacionesApi.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.ubicaciones</a> &gt; <span class="el_source">UbicacionesApi.kt</span></div><h1>UbicacionesApi.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.ubicaciones
+
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+/** Consulta pública de solo lectura. Sin geometrías para descargar únicamente nombres y códigos. */
+interface UbicacionesApi {
+<span class="pc" id="L10">    @GET(&quot;5/query&quot;)</span>
+    suspend fun obtenerRegiones(
+<span class="fc" id="L12">        @Query(&quot;where&quot;) filtro: String = &quot;1=1&quot;,</span>
+<span class="fc" id="L13">        @Query(&quot;outFields&quot;) campos: String = &quot;CUT_REG,REGION,CUT_COM,COMUNA&quot;,</span>
+<span class="fc" id="L14">        @Query(&quot;returnGeometry&quot;) geometria: Boolean = false,</span>
+<span class="fc" id="L15">        @Query(&quot;f&quot;) formato: String = &quot;json&quot;</span>
+<span class="nc" id="L16">    ): RespuestaUbicacionesDto</span>
+}
+
+object ClienteUbicaciones {
+    const val URL_BASE = &quot;https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/FeatureServer/&quot;
+    // Cliente independiente: nunca recibe Authorization ni las credenciales de Agencia Atenas.
+<span class="nc" id="L22">    val api: UbicacionesApi by lazy {</span>
+<span class="nc" id="L23">        Retrofit.Builder().baseUrl(URL_BASE).addConverterFactory(GsonConverterFactory.create())</span>
+<span class="nc" id="L24">            .build().create(UbicacionesApi::class.java)</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

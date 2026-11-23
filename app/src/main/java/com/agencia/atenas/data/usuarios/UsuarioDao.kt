@@ -26,6 +26,9 @@ interface UsuarioDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarSiNoExiste(usuario: UsuarioEntity): Long
 
+    @Query("UPDATE usuarios SET nombre = :nombre, rol = :rol, activo = 1 WHERE id = :id")
+    suspend fun actualizarPerfil(id: Int, nombre: String, rol: String)
+
     @Query("SELECT * FROM usuarios WHERE rol = 'EJECUTIVO' AND activo = 1 ORDER BY usuario")
     fun observarEjecutivos(): Flow<List<UsuarioEntity>>
 }

@@ -87,23 +87,23 @@ fun InicioScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             IndicadorInicio(estado.oportunidades.size, "oportunidades visibles",
-                                R.drawable.ic_inicio_panel, FondoAcentoSuave, TextoAcentoSuave, Modifier.weight(1f))
+                                R.drawable.ic_inicio_panel, FondoDestacadoSuave, TextoDestacadoSuave, Modifier.weight(1f))
                             IndicadorInicio(paraHoy, "acciones para hoy",
                                 R.drawable.ic_inicio_aviso, FondoAvisoInicio, TextoAvisoInicio, Modifier.weight(1f))
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AccesoInicio("Oportunidades", R.drawable.ic_inicio_maletin, FondoAcentoSuave,
-                            TextoAcentoSuave, onLista, Modifier.weight(1f))
-                        AccesoInicio("Organizaciones", R.drawable.ic_inicio_edificio, FondoInfoInicio,
-                            TextoInfoInicio, onOrganizaciones, Modifier.weight(1f))
+                        AccesoInicio("Oportunidades", R.drawable.ic_inicio_maletin, FondoDestacadoSuave,
+                            TextoDestacadoSuave, onLista, Modifier.weight(1f))
+                        AccesoInicio("Organizaciones", R.drawable.ic_inicio_edificio, FondoAccesoOrganizaciones,
+                            TextoAccesoOrganizaciones, onOrganizaciones, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AccesoInicio("Contactos", R.drawable.ic_inicio_contactos, FondoContactosInicio,
-                            TextoContactosInicio, onContactos, Modifier.weight(1f))
+                        AccesoInicio("Contactos", R.drawable.ic_inicio_contactos, FondoAccesoContactos,
+                            TextoAccesoContactos, onContactos, Modifier.weight(1f))
                         if (SesionActual.esSupervisor) {
-                            AccesoInicio("Panel de supervisor", R.drawable.ic_inicio_panel, FondoAcentoSuave,
-                                TextoAcentoSuave, onSupervisor, Modifier.weight(1f))
+                            AccesoInicio("Panel de supervisor", R.drawable.ic_inicio_panel, FondoDestacadoSuave,
+                                TextoDestacadoSuave, onSupervisor, Modifier.weight(1f))
                         } else {
                             Spacer(Modifier.weight(1f))
                         }
@@ -137,7 +137,7 @@ fun InicioScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    IconoInicio(R.drawable.ic_inicio_calendario, FondoInfoInicio, TextoInfoInicio)
+                                    IconoInicio(R.drawable.ic_inicio_calendario, FondoAccesoOrganizaciones, TextoAccesoOrganizaciones)
                                     Column(Modifier.weight(1f)) {
                                         Text(evento.nombreOportunidad, fontWeight = FontWeight.SemiBold)
                                         Text(listOf(Fechas.visible(evento.fechaInicio), evento.comuna)
@@ -155,31 +155,53 @@ fun InicioScreen(
                         Text("Oportunidades sin contacto (${sinContacto.size})", style = MaterialTheme.typography.titleMedium)
                         if (sinContacto.isEmpty()) Text("Todas las oportunidades activas tienen contacto asociado")
                         sinContacto.forEach { oportunidad ->
-                            TextButton(colors = BotonTexto.soloTexto(), onClick = { onDetalle(oportunidad.id) }) { Text(oportunidad.nombreOportunidad) }
+                            TarjetaAvisoComercial(oportunidad.nombreOportunidad, "Falta contacto asociado") { onDetalle(oportunidad.id) }
                         }
                         // No tener una tarea pendiente no equivale a tener seguimiento.
                         // Esta sección identifica oportunidades sin ninguna gestión comercial registrada.
                         Text("Oportunidades sin seguimiento (${estado.sinSeguimiento.size})", style = MaterialTheme.typography.titleMedium)
                         if (estado.sinSeguimiento.isEmpty()) Text("Todas las oportunidades activas tienen alguna gestión registrada")
                         estado.sinSeguimiento.forEach { oportunidad ->
-                            TextButton(colors = BotonTexto.soloTexto(), onClick = { onDetalle(oportunidad.id) }) { Text(oportunidad.nombreOportunidad) }
+                            TarjetaAvisoComercial(oportunidad.nombreOportunidad, "Sin gestiones registradas") { onDetalle(oportunidad.id) }
                         }
                         Text("Propuestas sin respuesta (${sinRespuesta.size})", style = MaterialTheme.typography.titleMedium)
                         if (sinRespuesta.isEmpty()) Text("No hay propuestas registradas en espera de respuesta")
                         sinRespuesta.forEach { oportunidad ->
-                            TextButton(colors = BotonTexto.soloTexto(), onClick = { onDetalle(oportunidad.id) }) {
-                                Text("${oportunidad.nombreOportunidad} · ${oportunidad.estado.etiqueta}")
+                            TarjetaAvisoComercial(oportunidad.nombreOportunidad, oportunidad.estado.etiqueta) {
+                                onDetalle(oportunidad.id)
                             }
                         }
                     }
                     HorizontalDivider()
                     TextButton(
                         onClick = onSalir,
-                        colors = BotonTexto.soloTexto(),
+                        colors = BotonTextoSecundario.soloTexto(),
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Cerrar sesión") }
                 }
             }
+        }
+    }
+}
+
+/** Avisos con el mismo lenguaje visual de las tarjetas de próximos eventos.
+ * Toda la tarjeta abre el detalle; el color no representa una acción pendiente de pulsar.
+ */
+@Composable
+private fun TarjetaAvisoComercial(nombre: String, descripcion: String, onAbrir: () -> Unit) {
+    OutlinedCard(onClick = onAbrir, modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconoInicio(R.drawable.ic_inicio_maletin, FondoAccesoOrganizaciones, TextoAccesoOrganizaciones)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(nombre, fontWeight = FontWeight.SemiBold)
+                Text(descripcion, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -234,7 +256,7 @@ private fun TarjetaRecordatorio(
 @Composable
 private fun DatosGestionAtrasada(tarea: RecordatorioSeguimiento, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        IconoInicio(R.drawable.ic_error_formulario, FondoIconoGestionAtrasada, IconoGestionAtrasada)
+        IconoInicio(R.drawable.ic_error_formulario, FondoIconoGestionAtrasada, ColorIconoGestionAtrasada)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(tarea.proximaAccion, style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold)

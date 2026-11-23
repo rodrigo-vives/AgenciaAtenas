@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.agencia.atenas.data.oportunidades.OportunidadRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-22T01:22:07.531Z" hostname="DAROM" time="0.092">
+  <properties/>
+  <testcase name="historialRecordatoriosYResolucionesConservanRelaciones" classname="com.agencia.atenas.data.oportunidades.OportunidadRepositoryTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

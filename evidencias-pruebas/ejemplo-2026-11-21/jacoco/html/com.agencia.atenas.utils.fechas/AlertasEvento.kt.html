@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AlertasEvento.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.utils.fechas</a> &gt; <span class="el_source">AlertasEvento.kt</span></div><h1>AlertasEvento.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.utils.fechas
+
+import com.agencia.atenas.data.oportunidades.EstadoOportunidad
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+import com.agencia.atenas.utils.validacion.Fechas
+
+/**
+ * Devuelve los días restantes cuando corresponde avisar; null significa que no hay alerta.
+ * Se propone una ventana de hoy a siete días inclusive porque el Word no fija un plazo.
+ * hoy se recibe como parámetro opcional para poder probar fechas fijas sin depender del reloj.
+ */
+<span class="nc" id="L14">fun diasDeAlertaEvento(</span>
+    fechaInicio: String,
+    estado: EstadoOportunidad,
+<span class="nc" id="L17">    hoy: String = Fechas.hoy()</span>
+): Int? {
+    // No tiene sentido pedir preparación para una oportunidad descartada o ya finalizada.
+<span class="fc" id="L20">    val estadosFinalizados = setOf(</span>
+<span class="fc" id="L21">        EstadoOportunidad.DESCARTADO,</span>
+<span class="fc" id="L22">        EstadoOportunidad.ACTIVACION_REALIZADA,</span>
+<span class="fc" id="L23">        EstadoOportunidad.CERRADO</span>
+    )
+<span class="fc bfc" id="L25" title="All 2 branches covered.">    if (estado in estadosFinalizados) {</span>
+<span class="fc" id="L26">        return null</span>
+    }
+
+    // Room guarda AAAA-MM-DD. Se exige ese formato completo para no interpretar textos
+    // antiguos o incompletos como fechas válidas y producir una alerta equivocada.
+<span class="fc" id="L31">    val patron = Regex(&quot;\\d{4}-\\d{2}-\\d{2}&quot;)</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">    if (!patron.matches(fechaInicio) || !patron.matches(hoy)) {</span>
+<span class="fc" id="L33">        return null</span>
+    }
+
+<span class="fc" id="L36">    val formato = SimpleDateFormat(&quot;yyyy-MM-dd&quot;, Locale.ROOT).apply {</span>
+<span class="fc" id="L37">        isLenient = false</span>
+        // Son fechas sin hora. UTC evita que un cambio de horario de verano convierta
+        // dos días consecutivos en intervalos de 23 o 25 horas al calcular la diferencia.
+        // La fecha de hoy ya se obtuvo en la zona del dispositivo mediante Fechas.hoy().
+<span class="fc" id="L41">        timeZone = TimeZone.getTimeZone(&quot;UTC&quot;)</span>
+<span class="fc" id="L42">    }</span>
+
+<span class="fc" id="L44">    val dias = try {</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        val inicio = formato.parse(fechaInicio) ?: return null</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        val fechaActual = formato.parse(hoy) ?: return null</span>
+<span class="fc" id="L47">        (inicio.time - fechaActual.time) / 86_400_000L</span>
+<span class="fc" id="L48">    } catch (_: Exception) {</span>
+        // Una fecha imposible no debe impedir que se muestre el resto de la lista.
+<span class="fc" id="L50">        return null</span>
+    }
+
+    // Los negativos ya pasaron; los mayores que siete todavía no son próximos.
+<span class="fc bfc" id="L54" title="All 6 branches covered.">    return if (dias in 0L..7L) dias.toInt() else null</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

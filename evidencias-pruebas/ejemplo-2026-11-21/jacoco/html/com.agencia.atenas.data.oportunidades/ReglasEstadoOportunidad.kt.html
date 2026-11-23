@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReglasEstadoOportunidad.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.oportunidades</a> &gt; <span class="el_source">ReglasEstadoOportunidad.kt</span></div><h1>ReglasEstadoOportunidad.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.oportunidades
+
+import com.agencia.atenas.utils.SesionActual
+
+/**
+ * Opciones de cambio para la UI y autorización para el Repository.
+ *
+ * CAMBIO: los estados de gestión ya no forman una escalera obligatoria. Puede haberse
+ * realizado una llamada o enviado una propuesta antes de actualizar la app. Por eso se
+ * permite seleccionar directamente otro estado de gestión sin registrar pasos ficticios.
+ *
+ * Se conservan restricciones comerciales: solo el supervisor confirma/descarta, una
+ * activación debe estar confirmada antes de marcarla realizada y no se reabre lo cerrado.
+ * Esta política es una decisión del proyecto y debe poder explicarse en la defensa.
+ */
+<span class="fc" id="L16">fun estadosPermitidos(</span>
+    actual: EstadoOportunidad,
+<span class="fc" id="L18">    esSupervisor: Boolean = SesionActual.esSupervisor</span>
+): List&lt;EstadoOportunidad&gt; {
+    // Estados de trabajo que cualquiera de los dos roles puede actualizar mientras
+    // gestiona una oportunidad. El orden de la lista es solo el orden visual del menú.
+<span class="fc" id="L22">    val estadosDeGestion = listOf(</span>
+<span class="fc" id="L23">        EstadoOportunidad.IDENTIFICADO,</span>
+<span class="fc" id="L24">        EstadoOportunidad.CONTACTO_PENDIENTE,</span>
+<span class="fc" id="L25">        EstadoOportunidad.CONTACTO_REALIZADO,</span>
+<span class="fc" id="L26">        EstadoOportunidad.PROPUESTA_ENVIADA,</span>
+<span class="fc" id="L27">        EstadoOportunidad.EN_ESPERA,</span>
+<span class="fc" id="L28">        EstadoOportunidad.REQUIERE_SEGUIMIENTO</span>
+    )
+
+<span class="fc bfc" id="L31" title="All 4 branches covered.">    val opciones = when (actual) {</span>
+        // No ofrecemos una reapertura implícita: requeriría una regla propia y autorización.
+<span class="fc" id="L33">        EstadoOportunidad.CERRADO -&gt; emptyList()</span>
+
+        // Ya existe un resultado. Se permite cerrar, no volver a fases de contacto.
+        EstadoOportunidad.DESCARTADO,
+<span class="fc" id="L37">        EstadoOportunidad.ACTIVACION_REALIZADA -&gt; listOf(EstadoOportunidad.CERRADO)</span>
+
+        EstadoOportunidad.CONFIRMADO -&gt; {
+            // Los ejecutivos pueden registrar que la activación confirmada se realizó.
+            // Descartar sigue siendo una decisión reservada al supervisor.
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (esSupervisor) {</span>
+<span class="fc" id="L43">                listOf(EstadoOportunidad.ACTIVACION_REALIZADA, EstadoOportunidad.DESCARTADO)</span>
+            } else {
+<span class="fc" id="L45">                listOf(EstadoOportunidad.ACTIVACION_REALIZADA)</span>
+            }
+        }
+
+        else -&gt; {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (esSupervisor) {</span>
+<span class="fc" id="L51">                estadosDeGestion + listOf(</span>
+<span class="fc" id="L52">                    EstadoOportunidad.CONFIRMADO,</span>
+<span class="fc" id="L53">                    EstadoOportunidad.DESCARTADO</span>
+                )
+            } else {
+<span class="fc" id="L56">                estadosDeGestion</span>
+            }
+        }
+    }
+
+    // No mostrar el estado actual evita escrituras e historial sin un cambio real.
+    // Repository vuelve a comprobar esta misma lista con el rol vigente leído de Room.
+<span class="fc bfc" id="L63" title="All 2 branches covered.">    return opciones.filter { destino -&gt; destino != actual }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

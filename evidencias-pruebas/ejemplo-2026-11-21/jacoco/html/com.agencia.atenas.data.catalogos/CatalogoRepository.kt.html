@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogoRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.catalogos</a> &gt; <span class="el_source">CatalogoRepository.kt</span></div><h1>CatalogoRepository.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.catalogos
+
+import com.agencia.atenas.data.red.*
+import kotlinx.coroutines.flow.map
+import com.agencia.atenas.data.usuarios.Roles
+import com.agencia.atenas.utils.SesionActual
+import com.agencia.atenas.utils.validacion.validarCorreo
+import com.agencia.atenas.utils.validacion.validarSitioWeb
+import com.agencia.atenas.utils.validacion.validarTelefono
+
+/**
+ * Acceso al backend para organizaciones y contactos. Repite las comprobaciones básicas antes
+ * de escribir, aunque el formulario ya haya mostrado sus errores.
+ */
+
+// CAMBIO: validación de catálogos también antes de escribir en el servidor.
+<span class="fc" id="L17">class CatalogoRepository {</span>
+
+<span class="fc" id="L19">    private fun comprobarSesion() { SesionActual.autorizacion() }</span>
+<span class="fc" id="L20">    fun organizaciones() = DatosRemotos.datos.map { it.organizaciones.sortedBy { org -&gt; org.nombre } }</span>
+<span class="fc" id="L21">    fun contactos() = DatosRemotos.datos.map { it.contactos.sortedBy { c -&gt; c.nombre } }</span>
+
+<span class="fc" id="L23">    suspend fun obtenerNombre(id: Int, esContacto: Boolean): String {</span>
+<span class="fc" id="L24">        val resumen = DatosRemotos.actualizar()</span>
+<span class="pc bpc" id="L25" title="2 of 8 branches missed.">        return requireNotNull(if (esContacto) resumen.contactos.firstOrNull { it.id == id }?.nombre</span>
+<span class="fc bfc" id="L26" title="All 4 branches covered.">            else resumen.organizaciones.firstOrNull { it.id == id }?.nombre) { &quot;El registro no existe&quot; }</span>
+    }
+
+    // Guarda una organización con nombre obligatorio y datos complementarios opcionales.
+<span class="pc" id="L30">    suspend fun guardarOrganizacion(nombre: String,</span>
+        tipo: String,
+        rubro: String,
+<span class="fc" id="L33">        comuna: String = &quot;&quot;,</span>
+<span class="fc" id="L34">        region: String = &quot;&quot;,</span>
+<span class="fc" id="L35">        sitioWeb: String = &quot;&quot;,</span>
+<span class="fc" id="L36">        publicoAsociado: String = &quot;&quot;,</span>
+<span class="fc" id="L37">        observaciones: String = &quot;&quot;) {</span>
+<span class="fc" id="L38">        comprobarSesion()</span>
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        require(nombre.isNotBlank()) {</span>
+<span class="fc" id="L40">            &quot;El nombre es obligatorio&quot;</span>
+        }
+<span class="pc bpc" id="L42" title="2 of 8 branches missed.">        require(nombre.length &lt;= 120 &amp;&amp; tipo.length &lt;= 120 &amp;&amp; rubro.length &lt;= 120) {</span>
+<span class="fc" id="L43">            &quot;Máximo 120 caracteres por campo&quot;</span>
+        }
+<span class="pc bpc" id="L45" title="2 of 8 branches missed.">        require(comuna.length &lt;= 120 &amp;&amp; region.length &lt;= 120 &amp;&amp; sitioWeb.length &lt;= 120) { &quot;Máximo 120 caracteres&quot; }</span>
+<span class="pc bpc" id="L46" title="1 of 6 branches missed.">        require(publicoAsociado.length &lt;= 2000 &amp;&amp; observaciones.length &lt;= 2000) { &quot;Máximo 2000 caracteres&quot; }</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        require(validarSitioWeb(sitioWeb)) { &quot;Sitio web inválido&quot; }</span>
+<span class="fc" id="L48">        ClienteAtenas.solicitar { api, auth -&gt; api.crearOrganizacion(auth, mapOf(</span>
+<span class="fc" id="L49">            &quot;nombre&quot; to nombre.trim(), &quot;tipo&quot; to tipo.trim(), &quot;rubro&quot; to rubro.trim(),</span>
+<span class="fc" id="L50">            &quot;comuna&quot; to comuna.trim(), &quot;region&quot; to region.trim(), &quot;sitio_web&quot; to sitioWeb.trim(),</span>
+<span class="fc" id="L51">            &quot;publico_asociado&quot; to publicoAsociado.trim(), &quot;observaciones&quot; to observaciones.trim())) }</span>
+<span class="fc" id="L52">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L53">    }</span>
+
+    // Valida el contacto y guarda su relación con una organización existente.
+    suspend fun guardarContacto(orgId: Int,
+        nombre: String,
+        cargo: String,
+        area: String,
+        correo: String,
+        telefono: String,
+        medio: String) {
+<span class="fc" id="L63">        comprobarSesion()</span>
+<span class="pc bpc" id="L64" title="2 of 8 branches missed.">        require(orgId &gt; 0 &amp;&amp; nombre.isNotBlank()) {</span>
+<span class="fc" id="L65">            &quot;Selecciona organización y nombre&quot;</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        require(validarCorreo(correo)) {</span>
+<span class="fc" id="L68">            &quot;Correo inválido&quot;</span>
+        }
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        require(validarTelefono(telefono)) {</span>
+<span class="fc" id="L71">            &quot;Teléfono inválido&quot;</span>
+        }
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        require(listOf(nombre,</span>
+<span class="fc" id="L74">                cargo,</span>
+<span class="fc" id="L75">                area,</span>
+<span class="fc" id="L76">                correo,</span>
+<span class="fc" id="L77">                telefono,</span>
+<span class="fc" id="L78">                medio).all {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                it.length &lt;= 120</span>
+        }) {
+<span class="fc" id="L81">            &quot;Máximo 120 caracteres por campo&quot;</span>
+        }
+<span class="fc" id="L83">        ClienteAtenas.solicitar { api, auth -&gt; api.crearContacto(auth, mapOf(</span>
+<span class="fc" id="L84">            &quot;id_organizacion&quot; to orgId, &quot;nombre&quot; to nombre.trim(), &quot;cargo&quot; to cargo.trim(),</span>
+<span class="fc" id="L85">            &quot;area&quot; to area.trim(), &quot;correo&quot; to correo.trim(), &quot;telefono&quot; to telefono.trim(), &quot;medio_preferente&quot; to medio.trim())) }</span>
+<span class="fc" id="L86">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L87">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

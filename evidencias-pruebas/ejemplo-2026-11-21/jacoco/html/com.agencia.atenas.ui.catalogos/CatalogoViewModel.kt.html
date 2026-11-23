@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogoViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.catalogos</a> &gt; <span class="el_source">CatalogoViewModel.kt</span></div><h1>CatalogoViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.catalogos
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import com.agencia.atenas.data.catalogos.CatalogoRepository
+import com.agencia.atenas.utils.validacion.validarCatalogo
+
+/*
+ * Un contacto exige una organización ya registrada. El selector entrega su id, que se guarda
+ * como organizacionId en el backend. Las listas se obtienen con stateIn: transforma el Flow de el backend
+ * en un StateFlow con lista vacía inicial. WhileSubscribed(5000) conserva la observación cinco
+ * segundos después de perder observadores; evita reinicios breves innecesarios al cambiar la UI.
+ * Al guardar con éxito se limpia el borrador; al fallar se mantiene para corregir y reintentar.
+ */
+
+
+/**
+ * Mantiene los campos del catálogo, comprueba sus reglas y pide guardar al Repository.
+ * Las listas se observan desde el backend para mostrar registros nuevos después de guardarlos.
+ */
+
+// CAMBIO: cada destino obtiene su propia instancia; comparten solo Repository/el backend.
+<span class="fc" id="L27">class CatalogoViewModel(application: Application) : AndroidViewModel(application) {</span>
+    // Repository concentra las operaciones y las comprobaciones de acceso.
+<span class="pc" id="L29">    val ubicaciones by lazy { com.agencia.atenas.ui.ubicaciones.UbicacionesFormulario(viewModelScope) }</span>
+<span class="fc" id="L30">    private val repository = CatalogoRepository()</span>
+<span class="pc" id="L31">    val organizaciones = repository.organizaciones().stateIn(viewModelScope,</span>
+<span class="fc" id="L32">        SharingStarted.WhileSubscribed(5000),</span>
+<span class="fc" id="L33">        emptyList())</span>
+<span class="pc" id="L34">    val contactos = repository.contactos().stateIn(viewModelScope,</span>
+<span class="fc" id="L35">        SharingStarted.WhileSubscribed(5000),</span>
+<span class="fc" id="L36">        emptyList())</span>
+    // Estado modificable solo desde esta clase. La pantalla recibe la versión de lectura.
+    // MutableStateFlow contiene el último estado. El prefijo _ distingue la versión interna modificable.
+    // La pantalla no recibe este objeto directamente: recibe asStateFlow(), que permite observarlo.
+    // Se usa para que las modificaciones pasen por funciones del ViewModel y sean fáciles de seguir.
+<span class="fc" id="L41">    private val _uiState = MutableStateFlow(CatalogoUiState())</span>
+    // La UI observa este flujo; los cambios provocan la recomposición necesaria.
+    // asStateFlow no copia los datos ni los guarda en disco: expone el mismo flujo como solo lectura.
+    // La persistencia la hace el backend; este estado solo mantiene la información de la pantalla en memoria.
+<span class="fc" id="L45">    val uiState = _uiState.asStateFlow()</span>
+
+    // Recibe la clave de un campo y su texto nuevo. copy conserva el resto del estado.
+    // Solo se limpia el error del campo editado; no se pierde el contenido de otros campos.
+    fun cambiar(clave: String,
+        valor: String) {
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (_uiState.value.guardando) return</span>
+        // update recibe el estado actual y publica el objeto que devuelve el bloque. copy genera una nueva
+        // instancia con los campos indicados y conserva los demás. Las propiedades val no se reasignan
+        // dentro del objeto anterior. Este nuevo estado es el que observa la interfaz.
+<span class="fc" id="L55">        _uiState.update {</span>
+<span class="fc bfc" id="L56" title="All 15 branches covered.">            val nuevo = when (clave) {</span>
+<span class="fc" id="L57">                &quot;nombre&quot; -&gt; it.copy(nombre = valor)</span>
+<span class="fc" id="L58">                &quot;tipo&quot; -&gt; it.copy(tipo = valor)</span>
+<span class="fc" id="L59">                &quot;rubro&quot; -&gt; it.copy(rubro = valor)</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                &quot;organizacion&quot; -&gt; it.copy(organizacionId = valor.toIntOrNull() ?: 0)</span>
+<span class="fc" id="L61">                &quot;cargo&quot; -&gt; it.copy(cargo = valor)</span>
+<span class="fc" id="L62">                &quot;area&quot; -&gt; it.copy(area = valor)</span>
+<span class="fc" id="L63">                &quot;correo&quot; -&gt; it.copy(correo = valor)</span>
+<span class="fc" id="L64">                &quot;telefono&quot; -&gt; it.copy(telefono = valor)</span>
+<span class="fc" id="L65">                &quot;medio&quot; -&gt; it.copy(medio = valor)</span>
+<span class="fc" id="L66">                &quot;comuna&quot; -&gt; it.copy(comuna = valor)</span>
+<span class="fc" id="L67">                &quot;region&quot; -&gt; it.copy(region = valor, comuna = com.agencia.atenas.data.ubicaciones.comunaAlCambiarRegion(it.region, valor, it.comuna))</span>
+<span class="fc" id="L68">                &quot;sitioWeb&quot; -&gt; it.copy(sitioWeb = valor)</span>
+<span class="fc" id="L69">                &quot;publicoAsociado&quot; -&gt; it.copy(publicoAsociado = valor)</span>
+<span class="fc" id="L70">                &quot;observaciones&quot; -&gt; it.copy(observaciones = valor)</span>
+<span class="fc" id="L71">                else -&gt; it</span>
+            }
+            // errores es un mapa: clave del campo → mensaje. Restar una clave crea un mapa sin ese error.
+            // Se limpia únicamente el campo editado; las validaciones completas se repiten al guardar.
+<span class="fc" id="L75">            nuevo.copy(errores = it.errores - clave,</span>
+<span class="fc" id="L76">                mensaje = &quot;&quot;)</span>
+        }
+<span class="fc" id="L78">    }</span>
+
+    // Valida primero y evita dobles pulsaciones mientras se guarda. Solo comunica éxito
+    // cuando termina la escritura; si falla, conserva lo que el usuario había ingresado.
+    fun guardar(esContacto: Boolean) {
+        // Se lee el borrador actual una vez para validar y guardar exactamente esos valores.
+        // Mientras se escribe en el backend se deshabilitan las ediciones para evitar envíos simultáneos.
+<span class="fc" id="L85">        val estadoFormulario = _uiState.value</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (estadoFormulario.guardando) return</span>
+        // Como en el PPT de validaciones: el ViewModel coordina; la función externa
+        // revisa formatos y devuelve los mensajes para cada campo del formulario.
+<span class="fc" id="L89">        val errores = validarCatalogo(estadoFormulario, esContacto)</span>
+<span class="fc" id="L90">        _uiState.update {</span>
+<span class="fc" id="L91">            it.copy(errores = errores)</span>
+        }
+        // return interrumpe esta función antes de escribir datos. Como solo se actualizaron los errores,
+        // los valores que el usuario había ingresado continúan en el estado.
+<span class="fc bfc" id="L95" title="All 4 branches covered.">        if (errores.isNotEmpty()) return</span>
+<span class="fc" id="L96">        _uiState.update {</span>
+<span class="fc" id="L97">            it.copy(guardando = true)</span>
+        }
+        // launch inicia una corrutina vinculada al ViewModel. Permite llamar funciones suspend de el backend
+        // sin bloquear la interfaz esperando su resultado. No crea por sí sola un hilo de trabajo nuevo;
+        // el backend administra la ejecución de sus consultas suspendidas. Al destruir el ViewModel se cancela.
+<span class="fc" id="L102">        viewModelScope.launch {</span>
+<span class="fc" id="L103">            try {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (esContacto) {</span>
+<span class="fc" id="L105">                    repository.guardarContacto(</span>
+<span class="fc" id="L106">                        orgId = estadoFormulario.organizacionId,</span>
+<span class="fc" id="L107">                        nombre = estadoFormulario.nombre,</span>
+<span class="fc" id="L108">                        cargo = estadoFormulario.cargo,</span>
+<span class="fc" id="L109">                        area = estadoFormulario.area,</span>
+<span class="fc" id="L110">                        correo = estadoFormulario.correo,</span>
+<span class="fc" id="L111">                        telefono = estadoFormulario.telefono,</span>
+<span class="fc" id="L112">                        medio = estadoFormulario.medio</span>
+                    )
+                } else {
+<span class="fc" id="L115">                    repository.guardarOrganizacion(</span>
+<span class="fc" id="L116">                        nombre = estadoFormulario.nombre,</span>
+<span class="fc" id="L117">                        tipo = estadoFormulario.tipo,</span>
+<span class="fc" id="L118">                        rubro = estadoFormulario.rubro,</span>
+<span class="fc" id="L119">                        comuna = estadoFormulario.comuna,</span>
+<span class="fc" id="L120">                        region = estadoFormulario.region,</span>
+<span class="fc" id="L121">                        sitioWeb = estadoFormulario.sitioWeb,</span>
+<span class="fc" id="L122">                        publicoAsociado = estadoFormulario.publicoAsociado,</span>
+<span class="fc" id="L123">                        observaciones = estadoFormulario.observaciones</span>
+                    )
+                }
+                // Limpiar solo después de que el backend confirme el guardado.
+<span class="fc" id="L127">                _uiState.value = CatalogoUiState(mensaje = &quot;Registro guardado correctamente&quot;)</span>
+<span class="nc" id="L128">            } catch (e: CancellationException) {</span>
+                // Una cancelación al salir no representa un fallo de datos. Se propaga
+                // para respetar el ciclo de vida del ViewModel.
+<span class="nc" id="L131">                throw e</span>
+<span class="fc" id="L132">            } catch (e: Exception) {</span>
+                // Se conserva el borrador para corregir o reintentar; solo cambia el mensaje.
+<span class="fc" id="L134">                _uiState.update {</span>
+<span class="fc" id="L135">                    it.copy(guardando = false,</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">                        esError = true, mensaje = e.message ?: &quot;No se pudo guardar&quot;)</span>
+                }
+            }
+<span class="fc" id="L139">        }</span>
+<span class="fc" id="L140">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

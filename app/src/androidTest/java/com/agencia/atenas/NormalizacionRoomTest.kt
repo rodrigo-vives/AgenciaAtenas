@@ -15,10 +15,10 @@ import com.agencia.atenas.data.catalogos.ContactoEntity
 import com.agencia.atenas.data.catalogos.OrganizacionEntity
 import com.agencia.atenas.data.oportunidades.EstadoOportunidad
 import com.agencia.atenas.data.oportunidades.GestionOportunidadEntity
-import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.data.oportunidades.OportunidadLocalRepository as OportunidadRepository
 import com.agencia.atenas.data.usuarios.Roles
 import com.agencia.atenas.data.usuarios.UsuarioEntity
-import com.agencia.atenas.data.usuarios.UsuarioRepository
+import com.agencia.atenas.data.usuarios.UsuarioLocalRepository as UsuarioRepository
 
 /**
  * Pruebas sobre Room real, en bases de nombre aleatorio: no tocan agencia_atenas.db.

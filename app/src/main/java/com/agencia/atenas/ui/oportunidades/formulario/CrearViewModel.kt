@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.catalogos.CatalogoRepository
 import com.agencia.atenas.data.catalogos.ContactoEntity
 import com.agencia.atenas.data.catalogos.OrganizacionEntity
@@ -28,11 +27,11 @@ import com.agencia.atenas.data.oportunidades.OportunidadRepository
  * son etiquetas temporales de pantalla y nunca se copian a la oportunidad guardada.
  */
 class CrearViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.obtenerBaseDeDatos(application)
-    private val repository = OportunidadRepository(db)
-    private val catalogos = CatalogoRepository(db)
+    val ubicaciones by lazy { com.agencia.atenas.ui.ubicaciones.UbicacionesFormulario(viewModelScope) }
+    private val repository = OportunidadRepository()
+    private val catalogos = CatalogoRepository()
 
-    // stateIn convierte los Flow de Room en StateFlow con una lista inicial vacía.
+    // stateIn convierte los Flow de el backend en StateFlow con una lista inicial vacía.
     // WhileSubscribed mantiene la consulta mientras la UI la observa y espera cinco
     // segundos antes de detenerla, para evitar reinicios por cambios breves de pantalla.
     val organizaciones = catalogos.organizaciones()
@@ -127,7 +126,7 @@ class CrearViewModel(application: Application) : AndroidViewModel(application) {
                 "horario" -> actual.copy(horario = valor)
                 "ubicacionGeneral" -> actual.copy(ubicacionGeneral = valor)
                 "comuna" -> actual.copy(comuna = valor)
-                "region" -> actual.copy(region = valor)
+                "region" -> actual.copy(region = valor, comuna = com.agencia.atenas.data.ubicaciones.comunaAlCambiarRegion(actual.region, valor, actual.comuna))
                 "publicoEsperado" -> actual.copy(publicoEsperado = valor)
                 "publicoObjetivo" -> actual.copy(publicoObjetivo = valor)
                 "cantidadAsistentes" -> actual.copy(cantidadAsistentes = valor)
@@ -201,7 +200,7 @@ class CrearViewModel(application: Application) : AndroidViewModel(application) {
         val estado = _uiState.value
         _uiState.update { it.copy(guardando = true, mensaje = "") }
 
-        // Room es suspendido. La corrutina espera el resultado sin bloquear la interfaz.
+        // el backend es suspendido. La corrutina espera el resultado sin bloquear la interfaz.
         // Solo se publica guardadoId tras el éxito; la pantalla lo observa para navegar.
         viewModelScope.launch {
             try {
@@ -220,7 +219,7 @@ class CrearViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun crearRegistro(estado: CrearUiState): GestionOportunidadEntity {
-        // La validación ya verificó las fechas. En Room se guarda ISO para ordenarlas.
+        // La validación ya verificó las fechas. En el backend se guarda ISO para ordenarlas.
         // cantidadAsistentes vacío se transforma en null: desconocido es distinto de cero.
         // No hay argumentos nombreOrganizacion/correoContacto: viven en sus propias tablas.
         return GestionOportunidadEntity(

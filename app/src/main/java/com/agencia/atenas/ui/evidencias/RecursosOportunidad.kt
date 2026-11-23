@@ -54,7 +54,8 @@ import com.agencia.atenas.ui.theme.BotonGeneral
 
 /** Bloque del detalle: solo recibe una oportunidad ya consultada y autorizada. */
 @Composable
-fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel = viewModel()) {
+fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel = viewModel(),
+    mostrarFotos: Boolean = true, mostrarCalendario: Boolean = true) {
     val context = LocalContext.current
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     var mensajeCalendario by remember { mutableStateOf("") }
@@ -66,6 +67,7 @@ fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel 
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar(item.id) }
 
+    if (mostrarFotos) {
     Text("Fotografías de la oportunidad", style = MaterialTheme.typography.titleMedium)
     Button(colors = BotonGeneral.relleno(), enabled = !estado.ocupado, onClick = {
         viewModel.preparar(item.id) { ruta ->
@@ -101,6 +103,8 @@ fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel 
     }
     MensajeOperacion(estado.mensaje, estado.esError)
 
+    }
+    if (mostrarCalendario) {
     Text("Calendario del dispositivo", style = MaterialTheme.typography.titleMedium)
     OutlinedButton(colors = BotonContorno.contorno(), onClick = {
         try {
@@ -126,6 +130,7 @@ fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel 
         }
     }) { Text("Añadir evento al calendario") }
     if (mensajeCalendario.isNotBlank()) Text(mensajeCalendario)
+    }
 }
 
 @Composable

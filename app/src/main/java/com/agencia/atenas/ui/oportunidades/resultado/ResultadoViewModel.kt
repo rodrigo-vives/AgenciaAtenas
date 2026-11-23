@@ -6,14 +6,13 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 import com.agencia.atenas.utils.validacion.Fechas
 import com.agencia.atenas.utils.validacion.validarResultado
 
 /** El borrador solo se limpia al confirmar seguimiento + indicadores + cambio de estado. */
 class ResultadoViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = OportunidadRepository(AppDatabase.obtenerBaseDeDatos(application))
+    private val repository = OportunidadRepository()
     private val _uiState = MutableStateFlow(ResultadoUiState(fechaRealizacion = Fechas.visible(Fechas.hoy())))
     val uiState = _uiState.asStateFlow()
 
@@ -49,7 +48,7 @@ class ResultadoViewModel(application: Application) : AndroidViewModel(applicatio
         // Si hay errores, terminar aquí mantiene todos los textos ingresados.
         if (errores.isNotEmpty()) return
         _uiState.update { it.copy(guardando = true, mensaje = "") }
-        // launch permite esperar a Room sin bloquear la pantalla. La transacción
+        // launch permite esperar a el backend sin bloquear la pantalla. La transacción
         // completa está en Repository; aquí solo se publica éxito o se conserva el borrador.
         viewModelScope.launch {
             try {

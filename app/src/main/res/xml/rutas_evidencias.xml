@@ -2,4 +2,5 @@
 <!-- FileProvider comparte únicamente esta carpeta mediante content:// y permisos temporales. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <files-path name="fotos_oportunidades" path="evidencias/" />
+    <files-path name="fotos_backend" path="evidencias_backend/" />
 </paths>

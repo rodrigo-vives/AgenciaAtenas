@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SesionActual.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.utils</a> &gt; <span class="el_source">SesionActual.kt</span></div><h1>SesionActual.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.utils
+
+import com.agencia.atenas.data.usuarios.Roles
+import com.agencia.atenas.data.usuarios.UsuarioEntity
+
+/**
+ * La sesión sigue siendo temporal: cerrar el proceso exige iniciar sesión otra vez.
+ * CAMBIO: conserva el id y rol de la fila autenticada; no persiste credenciales en disco.
+ * El backend comprueba las credenciales y el rol en cada petición.
+ */
+object SesionActual {
+<span class="fc" id="L12">    @Volatile var usuarioId: Int? = null</span>
+        private set
+<span class="fc" id="L14">    @Volatile var usuario: String = &quot;&quot;</span>
+        private set
+<span class="pc" id="L16">    @Volatile var rol: String = &quot;&quot;</span>
+        private set
+
+<span class="fc" id="L19">    val esSupervisor: Boolean get() = rol == Roles.SUPERVISOR</span>
+
+    @Volatile private var cabecera: String? = null
+<span class="fc" id="L22">    @Volatile var version: Long = 0</span>
+        private set
+
+<span class="fc bfc" id="L25" title="All 2 branches covered.">    fun autorizacion(): String = checkNotNull(cabecera) { &quot;Inicia sesión nuevamente&quot; }</span>
+
+<span class="fc" id="L27">    fun iniciar(cuenta: UsuarioEntity, autorizacion: String? = null) {</span>
+<span class="fc" id="L28">        version++</span>
+<span class="fc" id="L29">        cabecera = autorizacion</span>
+<span class="fc" id="L30">        usuarioId = cuenta.id</span>
+<span class="fc" id="L31">        usuario = cuenta.usuario</span>
+<span class="fc" id="L32">        rol = cuenta.rol</span>
+<span class="fc" id="L33">    }</span>
+
+    fun actualizarPerfil(cuenta: UsuarioEntity) {
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">        if (cuenta.id == usuarioId) {</span>
+<span class="fc" id="L37">            usuario = cuenta.usuario</span>
+<span class="fc" id="L38">            rol = cuenta.rol</span>
+        }
+<span class="fc" id="L40">    }</span>
+
+    fun cerrar() {
+<span class="fc" id="L43">        version++</span>
+<span class="fc" id="L44">        cabecera = null</span>
+<span class="fc" id="L45">        com.agencia.atenas.data.red.DatosRemotos.detener()</span>
+<span class="fc" id="L46">        usuarioId = null</span>
+<span class="fc" id="L47">        usuario = &quot;&quot;</span>
+<span class="fc" id="L48">        rol = &quot;&quot;</span>
+<span class="fc" id="L49">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

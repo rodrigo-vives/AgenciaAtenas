@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UbicacionesFormulario.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.ubicaciones</a> &gt; <span class="el_source">UbicacionesFormulario.kt</span></div><h1>UbicacionesFormulario.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.ubicaciones
+
+import com.agencia.atenas.data.ubicaciones.UbicacionesRepository
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+
+/** Estado reutilizable que pertenece al scope del ViewModel de cada formulario.
+ * Cargar la lista nunca cambia la región/comuna del borrador: editar conserva sus datos.
+ */
+<span class="pc" id="L10">class UbicacionesFormulario(private val scope: CoroutineScope,</span>
+<span class="pc" id="L11">    private val repository: UbicacionesRepository = UbicacionesRepository.compartido) {</span>
+<span class="fc" id="L12">    private val _estado = MutableStateFlow(UbicacionesUiState())</span>
+<span class="fc" id="L13">    val estado = _estado.asStateFlow()</span>
+    private var consulta: Job? = null
+
+<span class="fc" id="L16">    init { cargar(false) }</span>
+<span class="fc" id="L17">    fun reintentar() = cargar(true)</span>
+    private fun cargar(forzar: Boolean) {
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        consulta?.cancel()</span>
+<span class="fc" id="L20">        consulta = scope.launch {</span>
+<span class="fc" id="L21">            _estado.update { it.copy(cargando = true, error = &quot;&quot;) }</span>
+<span class="fc" id="L22">            try {</span>
+<span class="fc" id="L23">                val regiones = repository.obtener(forzar)</span>
+<span class="fc" id="L24">                _estado.value = UbicacionesUiState(regiones = regiones, cargando = false)</span>
+<span class="fc" id="L25">            } catch (e: CancellationException) { throw e }</span>
+<span class="fc" id="L26">            catch (_: Exception) {</span>
+<span class="fc" id="L27">                _estado.update { it.copy(cargando = false,</span>
+<span class="fc" id="L28">                    error = &quot;No se pudieron cargar las regiones y comunas. Puedes reintentar o escribirlas a mano.&quot;) }</span>
+            }
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

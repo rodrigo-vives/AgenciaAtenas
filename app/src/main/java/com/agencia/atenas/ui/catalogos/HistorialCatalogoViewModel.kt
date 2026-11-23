@@ -7,7 +7,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.catalogos.CatalogoRepository
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 
@@ -15,9 +14,8 @@ import com.agencia.atenas.data.oportunidades.OportunidadRepository
 
 /** Consulta por contacto histórico o por organización, siempre con alcance por rol. */
 class HistorialCatalogoViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.obtenerBaseDeDatos(application)
-    private val repository = OportunidadRepository(db)
-    private val catalogos = CatalogoRepository(db)
+    private val repository = OportunidadRepository()
+    private val catalogos = CatalogoRepository()
     private val _uiState = MutableStateFlow(HistorialCatalogoUiState())
     val uiState = _uiState.asStateFlow()
     private var consulta: Job? = null

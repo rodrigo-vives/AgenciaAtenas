@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.oportunidades.EstadoOportunidad
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 import com.agencia.atenas.data.oportunidades.SeguimientoEntity
@@ -24,7 +23,7 @@ import com.agencia.atenas.data.oportunidades.SeguimientoEntity
  * su texto y se exige un resultado; Repository enlaza ambos registros en transacción.
  */
 class DetalleViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = OportunidadRepository(AppDatabase.obtenerBaseDeDatos(application))
+    private val repository = OportunidadRepository()
     private val _uiState = MutableStateFlow(DetalleUiState())
     val uiState = _uiState.asStateFlow()
     private var consultaHistorial: Job? = null
@@ -37,10 +36,12 @@ class DetalleViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val oportunidad = repository.obtener(id)
                 _uiState.update { it.copy(item = oportunidad, cargando = false) }
-                combine(repository.seguimientos(id), repository.resultados(id)) { historial, resultados ->
-                    historial to resultados
-                }.collect { (historial, resultados) ->
-                    _uiState.update { it.copy(historial = historial, resultados = resultados) }
+                combine(repository.seguimientos(id), repository.resultados(id), repository.observar()) { historial, resultados, oportunidades ->
+                    Triple(historial, resultados, oportunidades.firstOrNull { it.id == id })
+                }.collect { (historial, resultados, actual) ->
+                    _uiState.update { it.copy(item = actual, historial = historial, resultados = resultados,
+                        esError = if (actual == null) true else it.esError,
+                        mensaje = if (actual == null) "La oportunidad ya no está disponible para esta cuenta" else it.mensaje) }
                     // Un acceso desde Inicio puede pedir resolver una tarea concreta.
                     // Se procesa una vez para no pisar el resultado mientras se escribe.
                     if (!solicitudInicialProcesada && pendienteInicialId > 0) {
@@ -101,10 +102,21 @@ class DetalleViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Desactivar la opción también retira sus datos: no se guarda una tarea oculta.
+    fun programarProxima(activar: Boolean) {
+        if (_uiState.value.ocupado) return
+        _uiState.update {
+            it.copy(programarProxima = activar,
+                proximaAccion = if (activar) it.proximaAccion else "",
+                fechaProxima = if (activar) it.fechaProxima else "",
+                errores = it.errores - "proximaAccion" - "fechaProxima")
+        }
+    }
+
     fun limpiarFormulario() {
         if (_uiState.value.ocupado) return
         _uiState.update {
-            it.copy(accion = "", resultado = "", proximaAccion = "", fechaProxima = "",
+            it.copy(accion = "", resultado = "", programarProxima = false, proximaAccion = "", fechaProxima = "",
                 observaciones = "", errores = emptyMap(), pendienteEnResolucionId = null,
                 fechaAccionProgramada = "", mensaje = "")
         }
@@ -141,7 +153,11 @@ class DetalleViewModel(application: Application) : AndroidViewModel(application)
         val oportunidad = estado.item ?: return
         if (estado.ocupado) return
         val errores = validarSeguimiento(estado.accion, estado.resultado,
-            estado.proximaAccion, estado.fechaProxima, estado.observaciones)
+            estado.proximaAccion, estado.fechaProxima, estado.observaciones).toMutableMap()
+        if (estado.programarProxima) {
+            if (estado.proximaAccion.isBlank()) errores["proximaAccion"] = "Indica qué acción realizar"
+            if (estado.fechaProxima.isBlank()) errores["fechaProxima"] = "Indica cuándo realizarla"
+        }
         _uiState.update { it.copy(errores = errores) }
         if (errores.isNotEmpty()) return
 
@@ -159,7 +175,7 @@ class DetalleViewModel(application: Application) : AndroidViewModel(application)
             repository.registrar(registro, estado.pendienteEnResolucionId)
             // Solo limpiar tras confirmar ambas escrituras. Un fallo conserva el borrador.
             _uiState.update {
-                it.copy(accion = "", resultado = "", proximaAccion = "", fechaProxima = "",
+                it.copy(accion = "", resultado = "", programarProxima = false, proximaAccion = "", fechaProxima = "",
                     observaciones = "", pendienteEnResolucionId = null, fechaAccionProgramada = "")
             }
         }

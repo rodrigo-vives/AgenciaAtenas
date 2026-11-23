@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Recordatorios.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.utils.fechas</a> &gt; <span class="el_source">Recordatorios.kt</span></div><h1>Recordatorios.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.utils.fechas
+
+import com.agencia.atenas.utils.validacion.Fechas
+
+/**
+ * Una acción sin resolver es atrasada si su fecha es anterior a hoy; la de hoy
+ * vence hoy y las posteriores siguen pendientes. No usamos el estado comercial
+ * (En espera, Confirmado...) para suponer que una llamada ya fue realizada.
+ */
+<span class="fc" id="L10">enum class SituacionRecordatorio { ATRASADO, HOY, PENDIENTE }</span>
+
+<span class="fc" id="L12">fun situacionRecordatorio(</span>
+    fechaProxima: String,
+<span class="fc" id="L14">    resuelto: Boolean = false,</span>
+<span class="nc" id="L15">    hoy: String = Fechas.hoy()</span>
+): SituacionRecordatorio? {
+<span class="fc bfc" id="L17" title="All 2 branches covered.">    if (resuelto) return null</span>
+    // Validar ISO antes de comparar texto. Fechas.visible+aIso comprueba fechas reales
+    // y evita presentar como atrasado un valor antiguo que estaba mal escrito.
+<span class="pc bpc" id="L20" title="1 of 4 branches missed.">    if (Fechas.aIso(Fechas.visible(fechaProxima)) != fechaProxima || fechaProxima.isBlank()) return null</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">    if (Fechas.aIso(Fechas.visible(hoy)) != hoy || hoy.isBlank()) return null</span>
+<span class="fc" id="L22">    return when {</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        fechaProxima &lt; hoy -&gt; SituacionRecordatorio.ATRASADO</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        fechaProxima == hoy -&gt; SituacionRecordatorio.HOY</span>
+<span class="fc" id="L25">        else -&gt; SituacionRecordatorio.PENDIENTE</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

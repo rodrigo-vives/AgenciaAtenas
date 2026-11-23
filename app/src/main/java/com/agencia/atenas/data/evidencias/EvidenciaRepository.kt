@@ -6,6 +6,7 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.agencia.atenas.data.base.AppDatabase
+import com.agencia.atenas.data.oportunidades.OportunidadLocalRepository
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 
 /**
@@ -16,17 +17,23 @@ import com.agencia.atenas.data.oportunidades.OportunidadRepository
  */
 class EvidenciaRepository(
     context: Context,
-    db: AppDatabase = AppDatabase.obtenerBaseDeDatos(context),
-    private val raiz: File = File(context.filesDir, "evidencias")
+    db: AppDatabase? = null,
+    private val raiz: File = File(context.filesDir, if (db == null) "evidencias_backend" else "evidencias")
 ) {
     // Los valores por defecto son los de la app. Las pruebas pueden usar su propia
     // base y carpeta para comprobar persistencia sin tocar las fotos del usuario.
-    private val oportunidades = OportunidadRepository(db)
+    // Los IDs remotos pueden coincidir con IDs locales de otra oportunidad.
+    // La carpeta nueva conserva las fotos antiguas sin mezclarlas con el servidor.
+    private val comprobarAcceso: suspend (Int) -> Unit = if (db == null) {
+        { id -> OportunidadRepository().obtener(id); Unit }
+    } else {
+        { id -> OportunidadLocalRepository(db).obtener(id); Unit }
+    }
 
     private fun carpeta(id: Int) = File(raiz, id.toString())
 
     suspend fun listar(id: Int): List<String> = withContext(Dispatchers.IO) {
-        oportunidades.obtener(id)
+        comprobarAcceso(id)
         // Solo se muestran capturas confirmadas. Una cámara cancelada no deja evidencia.
         carpeta(id).listFiles().orEmpty()
             .filter { it.extension == "jpg" && it.length() > 0 }
@@ -34,7 +41,7 @@ class EvidenciaRepository(
     }
 
     suspend fun preparar(id: Int): String = withContext(Dispatchers.IO) {
-        oportunidades.obtener(id)
+        comprobarAcceso(id)
         val directorio = carpeta(id)
         check(directorio.isDirectory || directorio.mkdirs()) { "No se pudo crear la carpeta de fotos" }
         // UUID evita sobrescribir una foto anterior. pending indica captura aún sin confirmar.
@@ -52,7 +59,7 @@ class EvidenciaRepository(
             return@withContext
         }
         try {
-            oportunidades.obtener(id)
+            comprobarAcceso(id)
             check(archivo.length() > 0) { "La cámara no entregó una fotografía" }
             check(archivo.renameTo(File(archivo.parentFile, "${archivo.nameWithoutExtension}.jpg"))) {
                 "No se pudo conservar la fotografía"

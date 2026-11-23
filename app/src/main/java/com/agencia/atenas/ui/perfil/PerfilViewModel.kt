@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 import com.agencia.atenas.data.usuarios.UsuarioRepository
 
@@ -14,9 +13,8 @@ import com.agencia.atenas.data.usuarios.UsuarioRepository
 
 
 class PerfilViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.obtenerBaseDeDatos(application)
-    private val usuarios = UsuarioRepository(db)
-    private val oportunidades = OportunidadRepository(db)
+    private val usuarios = UsuarioRepository()
+    private val oportunidades = OportunidadRepository()
     private val _uiState = MutableStateFlow(PerfilUiState())
     val uiState = _uiState.asStateFlow()
 

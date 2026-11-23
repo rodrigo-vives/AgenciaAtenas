@@ -1,0 +1,24 @@
+Verificación realizada: 21/11/2026
+Archivo: app/release/app-release.apk
+Herramienta: Android SDK Build Tools 36.0.0 - apksigner verify --verbose --print-certs
+Código de salida: 0
+SHA-256 del APK: 1683DBC63B6EE9597D0C42D661282CF85057FD9A8FF53624187D75BA0084934A
+
+Salida de apksigner:
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=CL, ST=region metropolitana, L=santiago, O=duoc, OU=duoc, CN=Omar Martinez
+Signer #1 certificate SHA-256 digest: ebaf74a6016da5c7cd449beddfd081d48d2b4edf37a001ac1eb55f8e84f20980
+Signer #1 certificate SHA-1 digest: e0288590d5c2092968586f05a7c5ed647c90d133
+Signer #1 certificate MD5 digest: cafcd63d4bdef4cf26764ddfb722c558
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 78596e29c79485972cf85ed375e5f94a347b3b702d426e7b3349d823a577992f
+Signer #1 public key SHA-1 digest: 38a7ba9ed9e918e35988239ea063b1780ea2d640
+Signer #1 public key MD5 digest: 41e95e240a0506d4ee9912648b4d3a02

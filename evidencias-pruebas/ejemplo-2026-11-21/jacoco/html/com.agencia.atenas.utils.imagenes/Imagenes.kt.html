@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Imagenes.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.utils.imagenes</a> &gt; <span class="el_source">Imagenes.kt</span></div><h1>Imagenes.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.utils.imagenes
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+
+/**
+ * Lee una vista previa reducida y orientada. El original permanece intacto en disco.
+ * Se llama desde Dispatchers.IO: leer/decodificar una foto puede tardar y no debe
+ * detener los botones ni las animaciones. null permite mostrar un error sin cerrar la app.
+ */
+fun cargarVistaPrevia(ruta: String): ImageBitmap? {
+<span class="nc" id="L16">    return try {</span>
+<span class="nc" id="L17">        val opciones = BitmapFactory.Options().apply { inJustDecodeBounds = true }</span>
+<span class="nc" id="L18">        BitmapFactory.decodeFile(ruta, opciones)</span>
+<span class="nc" id="L19">        var muestra = 1</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        while (maxOf(opciones.outWidth, opciones.outHeight) / muestra &gt; 1200) muestra *= 2</span>
+<span class="nc" id="L21">        val bitmap = BitmapFactory.decodeFile(ruta, BitmapFactory.Options().apply { inSampleSize = muestra })</span>
+        // Algunas cámaras guardan el giro en EXIF en vez de rotar los píxeles.
+        // Aplicamos esa orientación para que una foto vertical no aparezca acostada.
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        bitmap?.let { original -&gt;</span>
+<span class="nc" id="L25">            val orientacion = runCatching { ExifInterface(ruta).getAttributeInt(</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }.getOrDefault(1)</span>
+<span class="nc" id="L27">            val matriz = Matrix()</span>
+<span class="nc bnc" id="L28" title="All 8 branches missed.">            when (orientacion) {</span>
+<span class="nc" id="L29">                ExifInterface.ORIENTATION_ROTATE_90 -&gt; matriz.postRotate(90f)</span>
+<span class="nc" id="L30">                ExifInterface.ORIENTATION_ROTATE_180 -&gt; matriz.postRotate(180f)</span>
+<span class="nc" id="L31">                ExifInterface.ORIENTATION_ROTATE_270 -&gt; matriz.postRotate(270f)</span>
+<span class="nc" id="L32">                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -&gt; matriz.preScale(-1f, 1f)</span>
+<span class="nc" id="L33">                ExifInterface.ORIENTATION_FLIP_VERTICAL -&gt; matriz.preScale(1f, -1f)</span>
+<span class="nc" id="L34">                ExifInterface.ORIENTATION_TRANSPOSE -&gt; { matriz.postRotate(90f); matriz.postScale(-1f, 1f) }</span>
+<span class="nc" id="L35">                ExifInterface.ORIENTATION_TRANSVERSE -&gt; { matriz.postRotate(270f); matriz.postScale(-1f, 1f) }</span>
+            }
+<span class="nc" id="L37">            Bitmap.createBitmap(original, 0, 0, original.width, original.height, matriz, true).asImageBitmap()</span>
+        }
+<span class="nc" id="L39">    } catch (_: Exception) {</span>
+        // Una imagen ilegible no invalida la oportunidad ni las otras fotografías.
+<span class="nc" id="L41">        null</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

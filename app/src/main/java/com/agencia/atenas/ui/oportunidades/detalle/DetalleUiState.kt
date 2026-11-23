@@ -20,6 +20,7 @@ data class DetalleUiState(
     val esError: Boolean = false,
     val accion: String = "",
     val resultado: String = "",
+    val programarProxima: Boolean = false,
     val proximaAccion: String = "",
     val fechaProxima: String = "",
     val observaciones: String = "",

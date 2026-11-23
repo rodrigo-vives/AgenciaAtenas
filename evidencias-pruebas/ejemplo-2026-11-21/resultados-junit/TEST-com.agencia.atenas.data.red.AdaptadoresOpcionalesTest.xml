@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-22T01:22:07.638Z" hostname="DAROM" time="0.19">
+  <properties/>
+  <testcase name="detalleSinRelacionesNoInventaEtiquetasNiContactos" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.058"/>
+  <testcase name="detalleBuscaPorIdAunqueLaPrimeraRelacionNoCoincida" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.063"/>
+  <testcase name="clavesAusentesNulasYLimitesNumericosSeDistinguen" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -23,7 +23,8 @@ import com.agencia.atenas.utils.validacion.Fechas
 
 @Composable
 fun ListaScreen(onIrACrear: () -> Unit, onIrADetalle: (Int) -> Unit,
-    onCerrarSesion: () -> Unit, viewModel: ListaViewModel = viewModel()) {
+    onCerrarSesion: () -> Unit, onEditar: (Int) -> Unit, onSeguimiento: (Int) -> Unit,
+    onVolver: () -> Unit, viewModel: ListaViewModel = viewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     var filtrosAbiertos by rememberSaveable { mutableStateOf(false) }
     var hoy by remember { mutableStateOf(Fechas.hoy()) }
@@ -37,6 +38,7 @@ fun ListaScreen(onIrACrear: () -> Unit, onIrADetalle: (Int) -> Unit,
         .associate { "${it.responsableId}: ${it.responsable}" to it.responsableId }
     val visibles = estado.gestionesFiltradas
 
+    TemaMarca {
     Scaffold { padding ->
         // Un único desplazamiento incluye filtros y resultados. Así el teclado o una
         // pantalla pequeña no dejan la lista sin espacio ni ocultan el botón Limpiar.
@@ -44,7 +46,7 @@ fun ListaScreen(onIrACrear: () -> Unit, onIrADetalle: (Int) -> Unit,
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text("Oportunidades", style = MaterialTheme.typography.headlineSmall)
-                Text("Hola, ${SesionActual.usuario}")
+                TextButton(onClick = onVolver, colors = BotonTexto.soloTexto()) { Text("← Volver a inicio") }
                 TextButton(colors = BotonTexto.soloTexto(), onClick = onCerrarSesion) { Text("Cerrar sesión") }
                 OutlinedTextField(value = estado.textoBusqueda, onValueChange = viewModel::cambiarBusqueda,
                     label = { Text("Buscar por nombre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -95,17 +97,20 @@ fun ListaScreen(onIrACrear: () -> Unit, onIrADetalle: (Int) -> Unit,
                 }
             }
             items(visibles, key = { it.id }) { gestion ->
-                TarjetaGestion(gestion, hoy, onClick = { onIrADetalle(gestion.id) })
+                TarjetaGestion(gestion, hoy, onClick = { onIrADetalle(gestion.id) }, onEditar = { onEditar(gestion.id) }, onSeguimiento = { onSeguimiento(gestion.id) })
             }
         }
     }
+}
+
 }
 
 @Composable
 fun TarjetaGestion(
     gestion: OportunidadDetalle,
     hoy: String = Fechas.hoy(),
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onEditar: (() -> Unit)? = null, onSeguimiento: (() -> Unit)? = null
 ) {
 
     // Antes el color solo representaba el estado. Ahora la alerta tiene prioridad:
@@ -134,7 +139,7 @@ fun TarjetaGestion(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = colorTarjeta,
+            containerColor = MaterialTheme.colorScheme.surface,
             contentColor = TextoTarjetaOportunidad
         )
     ) {
@@ -151,8 +156,16 @@ fun TarjetaGestion(
             }
             Text(text = "Organización: ${gestion.nombreOrganizacion}")
             Text(text = "Fecha: ${Fechas.visible(gestion.fechaInicio)}")
-            Text(text = "Estado: ${gestion.estado.etiqueta}")
+            Surface(color = colorTarjeta, shape = MaterialTheme.shapes.small) { Text(gestion.estado.etiqueta, Modifier.padding(8.dp)) }
             Text(text = "Prioridad: ${gestion.prioridad}")
+            // La tarjeta comunica acciones; Navegacion decide qué pantalla abrir.
+            if (onEditar != null && onSeguimiento != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onEditar, colors = BotonContorno.contorno(), modifier = Modifier.weight(1f)) { Text("Editar") }
+                    Button(onClick = onSeguimiento, colors = BotonGeneral.relleno(), modifier = Modifier.weight(1f)) { Text("Seguimiento") }
+                }
+                TextButton(onClick = onClick, colors = BotonTexto.soloTexto()) { Text("Ver detalle") }
+            }
         }
     }
 }

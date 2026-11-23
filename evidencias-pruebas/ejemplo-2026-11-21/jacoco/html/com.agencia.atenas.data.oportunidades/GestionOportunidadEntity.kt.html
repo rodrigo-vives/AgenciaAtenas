@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GestionOportunidadEntity.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.oportunidades</a> &gt; <span class="el_source">GestionOportunidadEntity.kt</span></div><h1>GestionOportunidadEntity.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.oportunidades
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.agencia.atenas.data.catalogos.OrganizacionEntity
+import com.agencia.atenas.data.usuarios.UsuarioEntity
+
+/**
+ * Oportunidad y datos de su evento. Cada fila representa una gestión comercial.
+ * CAMBIO: responsableId y organizacionId reemplazan nombres y datos copiados.
+ * Las claves foráneas exigen registros existentes y los índices ayudan a consultarlos.
+ * RESTRICT evita eliminar accidentalmente una organización/usuario que aún se utiliza.
+ */
+@Entity(
+    tableName = &quot;gestiones_oportunidad&quot;,
+    foreignKeys = [
+        ForeignKey(entity = UsuarioEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;responsableId&quot;], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = OrganizacionEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;organizacionId&quot;], onDelete = ForeignKey.RESTRICT)
+    ],
+    indices = [Index(&quot;responsableId&quot;), Index(&quot;organizacionId&quot;)]
+)
+<span class="pc" id="L26">data class GestionOportunidadEntity(</span>
+<span class="fc" id="L27">    @PrimaryKey(autoGenerate = true)</span>
+<span class="nc" id="L28">    val id: Int = 0,</span>
+<span class="fc" id="L29">    val nombreOportunidad: String,</span>
+<span class="fc" id="L30">    val tipoOportunidad: String,</span>
+<span class="fc" id="L31">    val descripcion: String,</span>
+<span class="fc" id="L32">    val fuenteInformacion: String,</span>
+<span class="fc" id="L33">    val fechaDeteccion: String,</span>
+<span class="fc" id="L34">    val prioridad: String,</span>
+<span class="fc" id="L35">    val potencialComercial: String,</span>
+<span class="fc" id="L36">    val fechaInicio: String,</span>
+<span class="fc" id="L37">    val fechaTermino: String,</span>
+<span class="fc" id="L38">    val horario: String,</span>
+<span class="fc" id="L39">    val comuna: String,</span>
+<span class="fc" id="L40">    val region: String,</span>
+<span class="fc" id="L41">    val publicoEsperado: String,</span>
+<span class="fc" id="L42">    val cantidadAsistentes: Int?,</span>
+<span class="fc" id="L43">    val condicionesParticipacion: String,</span>
+<span class="fc" id="L44">    val costosReferenciales: String,</span>
+<span class="pc" id="L45">    val estado: EstadoOportunidad = EstadoOportunidad.IDENTIFICADO,</span>
+<span class="pc" id="L46">    val historialObservaciones: String = &quot;&quot;,</span>
+<span class="pc" id="L47">    val ubicacionGeneral: String = &quot;&quot;,</span>
+<span class="pc" id="L48">    val publicoObjetivo: String = &quot;&quot;,</span>
+<span class="pc" id="L49">    val requisitos: String = &quot;&quot;,</span>
+<span class="pc" id="L50">    val espaciosDisponibles: String = &quot;&quot;,</span>
+<span class="pc" id="L51">    val fechaUltimaActualizacion: String,</span>
+    // El responsable es obligatorio. La organización puede desconocerse al detectar el evento.
+<span class="fc" id="L53">    val responsableId: Int,</span>
+<span class="fc" id="L54">    val organizacionId: Int?</span>
+<span class="nc" id="L55">)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

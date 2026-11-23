@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResultadoViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.oportunidades.resultado</a> &gt; <span class="el_source">ResultadoViewModel.kt</span></div><h1>ResultadoViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.oportunidades.resultado
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.utils.validacion.Fechas
+import com.agencia.atenas.utils.validacion.validarResultado
+
+/** El borrador solo se limpia al confirmar seguimiento + indicadores + cambio de estado. */
+<span class="fc" id="L14">class ResultadoViewModel(application: Application) : AndroidViewModel(application) {</span>
+<span class="fc" id="L15">    private val repository = OportunidadRepository()</span>
+<span class="fc" id="L16">    private val _uiState = MutableStateFlow(ResultadoUiState(fechaRealizacion = Fechas.visible(Fechas.hoy())))</span>
+<span class="fc" id="L17">    val uiState = _uiState.asStateFlow()</span>
+
+    // Cada campo avisa su clave y texto. copy conserva los demás datos del borrador.
+    // La UI no modifica _uiState: solo puede llamar a estos eventos del ViewModel.
+    fun cambiar(clave: String, valor: String) {
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (_uiState.value.guardando) return</span>
+<span class="fc" id="L23">        _uiState.update { estado -&gt;</span>
+<span class="fc bfc" id="L24" title="All 9 branches covered.">            val nuevo = when (clave) {</span>
+<span class="fc" id="L25">                &quot;fechaRealizacion&quot; -&gt; estado.copy(fechaRealizacion = valor)</span>
+<span class="fc" id="L26">                &quot;asistentes&quot; -&gt; estado.copy(asistentes = valor)</span>
+<span class="fc" id="L27">                &quot;contactosGenerados&quot; -&gt; estado.copy(contactosGenerados = valor)</span>
+<span class="fc" id="L28">                &quot;interesados&quot; -&gt; estado.copy(interesados = valor)</span>
+<span class="fc" id="L29">                &quot;inscripciones&quot; -&gt; estado.copy(inscripciones = valor)</span>
+<span class="fc" id="L30">                &quot;evaluacion&quot; -&gt; estado.copy(evaluacion = valor)</span>
+<span class="fc" id="L31">                &quot;observaciones&quot; -&gt; estado.copy(observaciones = valor)</span>
+<span class="fc" id="L32">                &quot;aprendizajes&quot; -&gt; estado.copy(aprendizajes = valor)</span>
+<span class="fc" id="L33">                else -&gt; estado</span>
+            }
+            // Se retira el error del campo editado; al guardar se validará todo de nuevo.
+<span class="fc" id="L36">            nuevo.copy(errores = estado.errores - clave, mensaje = &quot;&quot;, esError = false)</span>
+        }
+<span class="fc" id="L38">    }</span>
+
+    fun guardar(id: Int) {
+        // Capturar una sola instantánea asegura que se guarden los valores validados.
+        // Mientras guardando=true, los campos y el botón quedan deshabilitados.
+<span class="fc" id="L43">        val borrador = _uiState.value</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (borrador.guardando) return</span>
+        // La función externa calcula reglas; el ViewModel comunica sus errores a la UI.
+<span class="fc" id="L46">        val errores = validarResultado(borrador)</span>
+<span class="fc" id="L47">        _uiState.update { it.copy(errores = errores) }</span>
+        // Si hay errores, terminar aquí mantiene todos los textos ingresados.
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (errores.isNotEmpty()) return</span>
+<span class="fc" id="L50">        _uiState.update { it.copy(guardando = true, mensaje = &quot;&quot;) }</span>
+        // launch permite esperar a el backend sin bloquear la pantalla. La transacción
+        // completa está en Repository; aquí solo se publica éxito o se conserva el borrador.
+<span class="fc" id="L53">        viewModelScope.launch {</span>
+<span class="fc" id="L54">            try {</span>
+<span class="fc" id="L55">                repository.guardarResultado(id, borrador)</span>
+                // Solo tras el éxito se crea un formulario nuevo con la fecha de hoy.
+<span class="fc" id="L57">                _uiState.value = ResultadoUiState(fechaRealizacion = Fechas.visible(Fechas.hoy()),</span>
+<span class="fc" id="L58">                    mensaje = &quot;Resultado guardado. Puedes consultarlo en el detalle y el historial.&quot;)</span>
+<span class="nc" id="L59">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L60">                throw e</span>
+<span class="fc" id="L61">            } catch (e: Exception) {</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                _uiState.update { it.copy(guardando = false, esError = true, mensaje = e.message ?: &quot;No se pudo guardar el resultado&quot;) }</span>
+            }
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

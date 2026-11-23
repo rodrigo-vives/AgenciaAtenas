@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CrearUiState.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.oportunidades.formulario</a> &gt; <span class="el_source">CrearUiState.kt</span></div><h1>CrearUiState.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.oportunidades.formulario
+
+/**
+ * Representa lo que se ve en Crear: valores ingresados, errores y progreso del guardado.
+ * Estos datos son temporales; solo se convierten en entidad cuando el usuario guarda.
+ */
+
+// CAMBIO: se conserva el formulario aprendido, separando valores temporales de datos Room.
+// Los números siguen siendo texto aquí para admitir campos vacíos mientras se escribe.
+// Organización/contacto se muestran desde catálogos; solo sus IDs se vinculan al guardar.
+<span class="fc" id="L11">data class CrearUiState(</span>
+<span class="fc" id="L12">    val nombreOportunidad: String = &quot;&quot;,</span>
+<span class="fc" id="L13">    val tipoOportunidad: String = &quot;&quot;,</span>
+<span class="fc" id="L14">    val descripcion: String = &quot;&quot;,</span>
+<span class="fc" id="L15">    val historialObservaciones: String = &quot;&quot;,</span>
+<span class="fc" id="L16">    val fuenteInformacion: String = &quot;&quot;,</span>
+<span class="pc" id="L17">    val fechaDeteccion: String = &quot;&quot;,</span>
+<span class="fc" id="L18">    val responsable: String = &quot;&quot;,</span>
+<span class="fc" id="L19">    val prioridad: String = &quot;Media&quot;,</span>
+<span class="fc" id="L20">    val potencialComercial: String = &quot;&quot;,</span>
+    // Datos del evento: los números se editan como texto hasta validar y guardar.
+<span class="fc" id="L22">    val fechaInicio: String = &quot;&quot;,</span>
+<span class="fc" id="L23">    val fechaTermino: String = &quot;&quot;,</span>
+<span class="fc" id="L24">    val horario: String = &quot;&quot;,</span>
+<span class="fc" id="L25">    val ubicacionGeneral: String = &quot;&quot;,</span>
+<span class="fc" id="L26">    val comuna: String = &quot;&quot;,</span>
+<span class="fc" id="L27">    val region: String = &quot;&quot;,</span>
+<span class="fc" id="L28">    val publicoEsperado: String = &quot;&quot;,</span>
+<span class="fc" id="L29">    val publicoObjetivo: String = &quot;&quot;,</span>
+<span class="fc" id="L30">    val cantidadAsistentes: String = &quot;&quot;,</span>
+<span class="fc" id="L31">    val condicionesParticipacion: String = &quot;&quot;,</span>
+<span class="fc" id="L32">    val requisitos: String = &quot;&quot;,</span>
+<span class="fc" id="L33">    val espaciosDisponibles: String = &quot;&quot;,</span>
+<span class="fc" id="L34">    val costosReferenciales: String = &quot;&quot;,</span>
+    // Organización
+<span class="fc" id="L36">    val nombreOrganizacion: String = &quot;&quot;,</span>
+<span class="fc" id="L37">    val tipoOrganizacion: String = &quot;&quot;,</span>
+<span class="fc" id="L38">    val rubroOrganizacion: String = &quot;&quot;,</span>
+    // Contacto
+<span class="fc" id="L40">    val nombreContacto: String = &quot;&quot;,</span>
+<span class="fc" id="L41">    val cargoContacto: String = &quot;&quot;,</span>
+<span class="fc" id="L42">    val areaContacto: String = &quot;&quot;,</span>
+<span class="fc" id="L43">    val correoContacto: String = &quot;&quot;,</span>
+<span class="fc" id="L44">    val telefonoContacto: String = &quot;&quot;,</span>
+<span class="fc" id="L45">    val medioContactoPreferente: String = &quot;&quot;,</span>
+
+    // CAMBIO: errores por campo y resultado de guardado; el contenido no se borra si falla.
+    // Estos ids son los vínculos persistidos. Los nombres de arriba solo presentan datos.
+<span class="fc" id="L49">    val organizacionId: Int? = null,</span>
+<span class="fc" id="L50">    val contactoId: Int? = null,</span>
+<span class="fc" id="L51">    val id: Int = 0,</span>
+<span class="fc" id="L52">    val cargando: Boolean = false,</span>
+<span class="fc" id="L53">    val guardando: Boolean = false,</span>
+<span class="fc" id="L54">    val guardadoId: Int? = null,</span>
+<span class="fc" id="L55">    val errores: Map&lt;String, String&gt; = emptyMap(),</span>
+<span class="fc" id="L56">    val mensaje: String = &quot;&quot;</span>
+<span class="fc" id="L57">)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

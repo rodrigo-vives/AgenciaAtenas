@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OportunidadRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.oportunidades</a> &gt; <span class="el_source">OportunidadRepository.kt</span></div><h1>OportunidadRepository.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.oportunidades
+
+import com.agencia.atenas.data.red.*
+import com.agencia.atenas.utils.SesionActual
+import com.agencia.atenas.utils.validacion.*
+import com.agencia.atenas.ui.oportunidades.resultado.ResultadoUiState
+import kotlinx.coroutines.flow.*
+
+/** Todas las escrituras viajan a la API. La UI conserva sus DTO y callbacks existentes.
+ * La API vuelve a validar el rol y la oportunidad: ocultar botones no concede permisos.
+ */
+<span class="fc" id="L12">class OportunidadRepository {</span>
+<span class="fc" id="L13">    fun observar(): Flow&lt;List&lt;OportunidadDetalle&gt;&gt; = DatosRemotos.datos.map { it.oportunidades }</span>
+
+    suspend fun obtener(id: Int): OportunidadDetalle {
+        // Consulta puntual: una oportunidad reasignada no puede abrirse desde una pantalla antigua.
+<span class="fc" id="L17">        ClienteAtenas.solicitar { api, auth -&gt; api.oportunidad(auth, id) }</span>
+<span class="pc bpc" id="L18" title="2 of 4 branches missed.">        return requireNotNull(DatosRemotos.actualizar().oportunidades.firstOrNull { it.id == id }) { &quot;La oportunidad no está disponible&quot; }</span>
+    }
+
+<span class="fc" id="L21">    suspend fun guardar(item: GestionOportunidadEntity, contactoId: Int?): Int {</span>
+<span class="fc" id="L22">        val cuerpo = cuerpoOportunidad(item, contactoId)</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        val respuesta = if (item.id == 0) ClienteAtenas.solicitar { api, auth -&gt; api.crearOportunidad(auth, cuerpo) }</span>
+<span class="fc" id="L24">            else ClienteAtenas.solicitar { api, auth -&gt; api.editarOportunidad(auth, item.id, cuerpo) }</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        val id = checkNotNull(respuesta[&quot;id_oportunidad&quot;])</span>
+<span class="fc" id="L26">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L27">        return id</span>
+    }
+
+    suspend fun cambiarEstado(id: Int, estado: EstadoOportunidad) {
+<span class="fc" id="L31">        ClienteAtenas.solicitar { api, auth -&gt; api.estado(auth, id, mapOf(&quot;estado&quot; to estado.name)) }</span>
+<span class="fc" id="L32">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L33">    }</span>
+
+    suspend fun asignar(id: Int, responsableId: Int) {
+<span class="fc" id="L36">        ClienteAtenas.solicitar { api, auth -&gt; api.asignar(auth, id, mapOf(&quot;id_responsable&quot; to responsableId)) }</span>
+<span class="fc" id="L37">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L38">    }</span>
+
+<span class="fc" id="L40">    fun seguimientos(id: Int): Flow&lt;List&lt;SeguimientoDetalle&gt;&gt; = DatosRemotos.datos.map {</span>
+<span class="fc" id="L41">        historialRemoto(it.gestiones[id].orEmpty(), it.usuarios)</span>
+<span class="fc" id="L42">    }</span>
+
+<span class="fc" id="L44">    fun resultados(id: Int): Flow&lt;List&lt;ResultadoActivacionDetalle&gt;&gt; = DatosRemotos.datos.map {</span>
+<span class="fc" id="L45">        resultadosRemotos(it.gestiones[id].orEmpty(), it.usuarios)</span>
+<span class="fc" id="L46">    }</span>
+
+<span class="fc" id="L48">    fun sinSeguimiento(): Flow&lt;List&lt;OportunidadDetalle&gt;&gt; = DatosRemotos.datos.map { resumen -&gt;</span>
+<span class="fc" id="L49">        resumen.oportunidades.filter { op -&gt;</span>
+<span class="fc" id="L50">            op.estado !in finales &amp;&amp; resumen.gestiones[op.id].orEmpty().none {</span>
+<span class="fc" id="L51">                it.texto(&quot;accion&quot;) !in listOf(&quot;Cambio de estado&quot;, &quot;Asignación&quot;)</span>
+<span class="fc" id="L52">            }</span>
+<span class="fc" id="L53">        }</span>
+<span class="fc" id="L54">    }</span>
+
+<span class="fc" id="L56">    fun recordatorios(): Flow&lt;List&lt;RecordatorioSeguimiento&gt;&gt; = DatosRemotos.datos.map { resumen -&gt;</span>
+<span class="fc" id="L57">        resumen.oportunidades.filter { it.estado !in finales }.flatMap { op -&gt;</span>
+<span class="fc" id="L58">            resumen.gestiones[op.id].orEmpty().map { it.seguimiento() }.filter {</span>
+<span class="fc" id="L59">                it.resueltaPorId == null &amp;&amp; it.proximaAccion.isNotBlank() &amp;&amp; it.fechaProxima.isNotBlank()</span>
+<span class="fc" id="L60">            }.map { s -&gt; RecordatorioSeguimiento(s.id, op.id, op.nombreOportunidad,</span>
+<span class="fc" id="L61">                op.responsableId, op.responsable, s.proximaAccion, s.fechaProxima) }</span>
+<span class="pc" id="L62">        }.sortedWith(compareBy({ it.fechaProxima }, { it.seguimientoId }))</span>
+<span class="fc" id="L63">    }</span>
+
+    // Usa el contacto histórico de cada gestión, no el contacto principal actual.
+<span class="pc bpc" id="L66" title="1 of 4 branches missed.">    fun historialContacto(id: Int): Flow&lt;List&lt;HistorialContactoItem&gt;&gt; = historial { _, s -&gt; s.contactoId == id }</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">    fun historialOrganizacion(id: Int): Flow&lt;List&lt;HistorialContactoItem&gt;&gt; = historial { op, _ -&gt; op.organizacionId == id }</span>
+    private fun historial(incluir: (OportunidadDetalle, SeguimientoEntity) -&gt; Boolean): Flow&lt;List&lt;HistorialContactoItem&gt;&gt; =
+<span class="fc" id="L69">        DatosRemotos.datos.map { resumen -&gt; resumen.oportunidades.flatMap { op -&gt;</span>
+<span class="fc" id="L70">            resumen.gestiones[op.id].orEmpty().map { it.seguimiento() }.filter { incluir(op, it) }.map { s -&gt;</span>
+<span class="fc" id="L71">                HistorialContactoItem(s, op.nombreOportunidad, nombreAutor(s.responsableId, resumen.usuarios))</span>
+<span class="fc" id="L72">            }</span>
+<span class="fc" id="L73">        }.sortedByDescending { it.seguimiento.id } }</span>
+
+<span class="fc" id="L75">    suspend fun registrar(item: SeguimientoEntity, pendienteId: Int? = null): Int {</span>
+<span class="fc" id="L76">        val errores = validarSeguimiento(item.accion, item.resultado, item.proximaAccion,</span>
+<span class="fc" id="L77">            Fechas.visible(item.fechaProxima), item.observaciones)</span>
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">        require(errores.isEmpty()) { errores.values.firstOrNull().orEmpty() }</span>
+<span class="fc" id="L79">        val respuesta = ClienteAtenas.solicitar { api, auth -&gt; api.registrar(auth, item.oportunidadId, mapOf(</span>
+<span class="fc" id="L80">            &quot;tipo_registro&quot; to &quot;GESTION&quot;, &quot;accion&quot; to item.accion.trim(), &quot;resultado&quot; to item.resultado.trim(),</span>
+<span class="fc" id="L81">            &quot;observaciones&quot; to item.observaciones.trim(), &quot;proxima_accion&quot; to item.proximaAccion.trim(),</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            &quot;fecha_proxima&quot; to item.fechaProxima.ifBlank { null }, &quot;pendiente_id&quot; to pendienteId)) }</span>
+<span class="fc" id="L83">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        return checkNotNull(respuesta[&quot;id_seguimiento&quot;])</span>
+    }
+
+    suspend fun guardarResultado(id: Int, estado: ResultadoUiState) {
+<span class="fc" id="L88">        val errores = validarResultado(estado)</span>
+<span class="pc bpc" id="L89" title="3 of 4 branches missed.">        require(errores.isEmpty()) { errores.values.firstOrNull().orEmpty() }</span>
+<span class="fc" id="L90">        ClienteAtenas.solicitar { api, auth -&gt; api.registrar(auth, id, mapOf(</span>
+<span class="fc" id="L91">            &quot;tipo_registro&quot; to &quot;ACTIVACION&quot;, &quot;resultado&quot; to estado.evaluacion.trim(),</span>
+<span class="fc" id="L92">            &quot;observaciones&quot; to estado.observaciones.trim(), &quot;fecha_realizacion&quot; to Fechas.aIso(estado.fechaRealizacion),</span>
+<span class="fc" id="L93">            &quot;asistentes&quot; to estado.asistentes.trim().toIntOrNull(), &quot;contactos_generados&quot; to estado.contactosGenerados.trim().toIntOrNull(),</span>
+<span class="fc" id="L94">            &quot;interesados&quot; to estado.interesados.trim().toIntOrNull(), &quot;inscripciones&quot; to estado.inscripciones.trim().toIntOrNull(),</span>
+<span class="fc" id="L95">            &quot;aprendizajes&quot; to estado.aprendizajes.trim())) }</span>
+        // El servidor registra el resultado y cambia a realizada dentro de la misma transacción.
+<span class="fc" id="L97">        DatosRemotos.refrescarSinInterrumpirGuardado()</span>
+<span class="fc" id="L98">    }</span>
+
+<span class="fc" id="L100">    private val finales = setOf(EstadoOportunidad.DESCARTADO, EstadoOportunidad.ACTIVACION_REALIZADA, EstadoOportunidad.CERRADO)</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

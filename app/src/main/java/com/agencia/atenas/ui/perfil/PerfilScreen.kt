@@ -122,7 +122,7 @@ private fun TarjetaPerfil(usuario: UsuarioEntity, oportunidadesVisibles: Int) {
                         fontWeight = FontWeight.Bold)
                     EtiquetaPerfil(
                         if (supervisor) "Supervisor comercial" else "Ejecutivo comercial",
-                        FondoAcentoSuave, TextoAcentoSuave
+                        FondoDestacadoSuave, TextoDestacadoSuave
                     )
                 }
             }
@@ -146,7 +146,7 @@ private fun TarjetaPerfil(usuario: UsuarioEntity, oportunidadesVisibles: Int) {
             EtiquetaPerfil(
                 if (supervisor) "Puedes consultar las oportunidades del equipo y asignar responsables."
                 else "Puedes gestionar las oportunidades que tienes asignadas.",
-                FondoAcentoSuave, TextoAcentoSuave,
+                FondoDestacadoSuave, TextoDestacadoSuave,
                 modifier = Modifier.fillMaxWidth()
             )
         }

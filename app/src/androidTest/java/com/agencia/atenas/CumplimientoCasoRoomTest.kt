@@ -13,16 +13,16 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import com.agencia.atenas.data.base.AppDatabase
-import com.agencia.atenas.data.catalogos.CatalogoRepository
+import com.agencia.atenas.data.catalogos.CatalogoLocalRepository as CatalogoRepository
 import com.agencia.atenas.data.catalogos.ContactoEntity
 import com.agencia.atenas.data.catalogos.OrganizacionEntity
 import com.agencia.atenas.data.evidencias.EvidenciaRepository
 import com.agencia.atenas.data.oportunidades.EstadoOportunidad
 import com.agencia.atenas.data.oportunidades.GestionOportunidadEntity
-import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.data.oportunidades.OportunidadLocalRepository as OportunidadRepository
 import com.agencia.atenas.data.oportunidades.SeguimientoEntity
 import com.agencia.atenas.data.usuarios.UsuarioEntity
-import com.agencia.atenas.data.usuarios.UsuarioRepository
+import com.agencia.atenas.data.usuarios.UsuarioLocalRepository as UsuarioRepository
 import com.agencia.atenas.utils.SesionActual
 import com.agencia.atenas.utils.validacion.Fechas
 

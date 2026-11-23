@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidarResultado.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.utils.validacion</a> &gt; <span class="el_source">ValidarResultado.kt</span></div><h1>ValidarResultado.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.utils.validacion
+
+import com.agencia.atenas.ui.oportunidades.resultado.ResultadoUiState
+
+/** Resultado real de la demostración ficticia: no se registra como ocurrido en el futuro. */
+<span class="fc" id="L6">fun validarResultado(estado: ResultadoUiState, hoy: String = Fechas.hoy()): Map&lt;String, String&gt; {</span>
+<span class="fc" id="L7">    val errores = mutableMapOf&lt;String, String&gt;()</span>
+<span class="fc" id="L8">    val fecha = Fechas.aIso(estado.fechaRealizacion)</span>
+<span class="fc bfc" id="L9" title="All 2 branches covered.">    if (fecha == null) {</span>
+<span class="fc" id="L10">        errores[&quot;fechaRealizacion&quot;] = &quot;Indica una fecha real DD/MM/AAAA&quot;</span>
+<span class="fc bfc" id="L11" title="All 2 branches covered.">    } else if (fecha &gt; hoy) {</span>
+<span class="fc" id="L12">        errores[&quot;fechaRealizacion&quot;] = &quot;La activación todavía no puede haber ocurrido en esa fecha&quot;</span>
+    }
+<span class="fc bfc" id="L14" title="All 2 branches covered.">    if (estado.evaluacion.isBlank()) errores[&quot;evaluacion&quot;] = &quot;Describe el resultado de la activación&quot;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">    for ((clave, texto) in mapOf(&quot;evaluacion&quot; to estado.evaluacion,</span>
+<span class="fc" id="L16">        &quot;observaciones&quot; to estado.observaciones, &quot;aprendizajes&quot; to estado.aprendizajes)) {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (texto.length &gt; 2000) errores[clave] = &quot;Máximo 2000 caracteres&quot;</span>
+    }
+    // Son indicadores opcionales del caso. Desconocido se guarda como null, no como cero.
+<span class="fc bfc" id="L20" title="All 2 branches covered.">    for ((clave, texto) in mapOf(&quot;asistentes&quot; to estado.asistentes,</span>
+<span class="fc" id="L21">        &quot;contactosGenerados&quot; to estado.contactosGenerados, &quot;interesados&quot; to estado.interesados,</span>
+<span class="fc" id="L22">        &quot;inscripciones&quot; to estado.inscripciones)) {</span>
+<span class="fc bfc" id="L23" title="All 4 branches covered.">        if (texto.isNotBlank()) {</span>
+<span class="fc" id="L24">            val cantidad = texto.trim().toIntOrNull()</span>
+<span class="fc bfc" id="L25" title="All 4 branches covered.">            if (cantidad == null || cantidad &lt; 0) errores[clave] = &quot;Ingresa un entero igual o mayor que cero&quot;</span>
+        }
+    }
+<span class="fc" id="L28">    return errores</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

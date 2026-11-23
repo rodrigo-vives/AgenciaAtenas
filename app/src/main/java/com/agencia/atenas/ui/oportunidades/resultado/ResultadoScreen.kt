@@ -6,7 +6,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agencia.atenas.ui.componentes.Campo
 import com.agencia.atenas.ui.componentes.MensajeOperacion
-import com.agencia.atenas.ui.componentes.Pagina
+import com.agencia.atenas.ui.componentes.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Modifier
 import com.agencia.atenas.ui.theme.relleno
 import com.agencia.atenas.ui.theme.BotonGeneral
 
@@ -14,59 +16,27 @@ import com.agencia.atenas.ui.theme.BotonGeneral
 @Composable
 fun ResultadoScreen(id: Int, onVolver: () -> Unit, viewModel: ResultadoViewModel = viewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
-    Pagina("Resultado de la activación", onVolver) {
-        Text("La participación debe estar confirmada. Al registrar su resultado pasa a realizada.")
-        Text("Fecha y evaluación son obligatorias. Deja vacíos los indicadores desconocidos.")
-        Campo(
-            etiqueta = "Fecha de realización * DD/MM/AAAA",
-            valor = estado.fechaRealizacion,
-            error = estado.errores["fechaRealizacion"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("fechaRealizacion", it) }
-        Campo(
-            etiqueta = "Asistentes",
-            valor = estado.asistentes,
-            error = estado.errores["asistentes"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("asistentes", it) }
-        Campo(
-            etiqueta = "Contactos generados",
-            valor = estado.contactosGenerados,
-            error = estado.errores["contactosGenerados"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("contactosGenerados", it) }
-        Campo(
-            etiqueta = "Personas interesadas",
-            valor = estado.interesados,
-            error = estado.errores["interesados"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("interesados", it) }
-        Campo(
-            etiqueta = "Inscripciones",
-            valor = estado.inscripciones,
-            error = estado.errores["inscripciones"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("inscripciones", it) }
-        Campo(
-            etiqueta = "Evaluación / resultado *",
-            valor = estado.evaluacion,
-            error = estado.errores["evaluacion"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("evaluacion", it) }
-        Campo(
-            etiqueta = "Observaciones",
-            valor = estado.observaciones,
-            error = estado.errores["observaciones"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("observaciones", it) }
-        Campo(
-            etiqueta = "Aprendizajes",
-            valor = estado.aprendizajes,
-            error = estado.errores["aprendizajes"],
-            enabled = !estado.guardando
-        ) { viewModel.cambiar("aprendizajes", it) }
-        Button(colors = BotonGeneral.relleno(), onClick = { viewModel.guardar(id) }, enabled = !estado.guardando) {
+    PaginaMarca("Resultado de activación", onVolver, accion = {
+        Button(colors = BotonGeneral.relleno(), onClick = { viewModel.guardar(id) },
+        enabled = !estado.guardando, modifier = Modifier.fillMaxWidth()) {
             Text(if (estado.guardando) "Guardando…" else "Guardar resultado")
+        }
+    }) {
+        Text("La participación debe estar confirmada. Al registrar el resultado pasa a realizada.")
+        TarjetaSeccion("Realización") {
+            CampoFecha("Fecha de realización * DD/MM/AAAA", estado.fechaRealizacion, estado.errores["fechaRealizacion"], !estado.guardando) { viewModel.cambiar("fechaRealizacion", it) }
+            Campo("Evaluación / resultado *", estado.evaluacion, estado.errores["evaluacion"], !estado.guardando) { viewModel.cambiar("evaluacion", it) }
+        }
+        TarjetaSeccion("Indicadores (opcionales)") {
+            Text("Deja vacíos los datos desconocidos.")
+            Campo("Asistentes", estado.asistentes, estado.errores["asistentes"], !estado.guardando) { viewModel.cambiar("asistentes", it) }
+            Campo("Contactos generados", estado.contactosGenerados, estado.errores["contactosGenerados"], !estado.guardando) { viewModel.cambiar("contactosGenerados", it) }
+            Campo("Personas interesadas", estado.interesados, estado.errores["interesados"], !estado.guardando) { viewModel.cambiar("interesados", it) }
+            Campo("Inscripciones", estado.inscripciones, estado.errores["inscripciones"], !estado.guardando) { viewModel.cambiar("inscripciones", it) }
+        }
+        TarjetaSeccion("Observaciones y aprendizajes") {
+            Campo("Observaciones", estado.observaciones, estado.errores["observaciones"], !estado.guardando) { viewModel.cambiar("observaciones", it) }
+            Campo("Aprendizajes", estado.aprendizajes, estado.errores["aprendizajes"], !estado.guardando) { viewModel.cambiar("aprendizajes", it) }
         }
         MensajeOperacion(estado.mensaje, estado.esError)
     }

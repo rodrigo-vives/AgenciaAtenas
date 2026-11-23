@@ -12,10 +12,10 @@ import org.junit.runner.RunWith
 import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.oportunidades.EstadoOportunidad
 import com.agencia.atenas.data.oportunidades.GestionOportunidadEntity
-import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.data.oportunidades.OportunidadLocalRepository as OportunidadRepository
 import com.agencia.atenas.data.oportunidades.SeguimientoEntity
 import com.agencia.atenas.data.usuarios.UsuarioEntity
-import com.agencia.atenas.data.usuarios.UsuarioRepository
+import com.agencia.atenas.data.usuarios.UsuarioLocalRepository as UsuarioRepository
 
 /** Bases en memoria aisladas: no se modifican los datos del usuario en agencia_atenas.db. */
 @RunWith(AndroidJUnit4::class)

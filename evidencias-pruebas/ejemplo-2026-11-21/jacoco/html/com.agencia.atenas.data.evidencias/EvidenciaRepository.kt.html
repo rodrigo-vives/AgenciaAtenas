@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvidenciaRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.evidencias</a> &gt; <span class="el_source">EvidenciaRepository.kt</span></div><h1>EvidenciaRepository.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.evidencias
+
+import android.content.Context
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.agencia.atenas.data.base.AppDatabase
+import com.agencia.atenas.data.oportunidades.OportunidadLocalRepository
+import com.agencia.atenas.data.oportunidades.OportunidadRepository
+
+/**
+ * Las fotos son archivos, no texto ni bitmaps dentro de SQLite.
+ * filesDir es almacenamiento privado persistente: cerrar la app no borra las fotos.
+ * Cada carpeta usa el ID de una oportunidad; no depende de nombres que se pueden repetir.
+ * Consultamos Room antes de cada operación para aplicar los mismos permisos del detalle.
+ */
+<span class="fc" id="L18">class EvidenciaRepository(</span>
+    context: Context,
+<span class="fc" id="L20">    db: AppDatabase? = null,</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">    private val raiz: File = File(context.filesDir, if (db == null) &quot;evidencias_backend&quot; else &quot;evidencias&quot;)</span>
+<span class="fc" id="L22">) {</span>
+    // Los valores por defecto son los de la app. Las pruebas pueden usar su propia
+    // base y carpeta para comprobar persistencia sin tocar las fotos del usuario.
+    // Los IDs remotos pueden coincidir con IDs locales de otra oportunidad.
+    // La carpeta nueva conserva las fotos antiguas sin mezclarlas con el servidor.
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">    private val comprobarAcceso: suspend (Int) -&gt; Unit = if (db == null) {</span>
+<span class="fc" id="L28">        { id -&gt; OportunidadRepository().obtener(id); Unit }</span>
+    } else {
+<span class="nc" id="L30">        { id -&gt; OportunidadLocalRepository(db).obtener(id); Unit }</span>
+    }
+
+<span class="fc" id="L33">    private fun carpeta(id: Int) = File(raiz, id.toString())</span>
+
+<span class="fc" id="L35">    suspend fun listar(id: Int): List&lt;String&gt; = withContext(Dispatchers.IO) {</span>
+<span class="fc" id="L36">        comprobarAcceso(id)</span>
+        // Solo se muestran capturas confirmadas. Una cámara cancelada no deja evidencia.
+<span class="fc" id="L38">        carpeta(id).listFiles().orEmpty()</span>
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">            .filter { it.extension == &quot;jpg&quot; &amp;&amp; it.length() &gt; 0 }</span>
+<span class="fc" id="L40">            .sortedByDescending { it.lastModified() }.map { it.absolutePath }</span>
+<span class="fc" id="L41">    }</span>
+
+<span class="fc" id="L43">    suspend fun preparar(id: Int): String = withContext(Dispatchers.IO) {</span>
+<span class="fc" id="L44">        comprobarAcceso(id)</span>
+<span class="fc" id="L45">        val directorio = carpeta(id)</span>
+<span class="pc bpc" id="L46" title="2 of 6 branches missed.">        check(directorio.isDirectory || directorio.mkdirs()) { &quot;No se pudo crear la carpeta de fotos&quot; }</span>
+        // UUID evita sobrescribir una foto anterior. pending indica captura aún sin confirmar.
+<span class="fc" id="L48">        File(directorio, &quot;${UUID.randomUUID()}.pending&quot;).apply {</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            check(createNewFile()) { &quot;No se pudo preparar la fotografía&quot; }</span>
+<span class="fc" id="L50">        }.absolutePath</span>
+<span class="fc" id="L51">    }</span>
+
+<span class="pc" id="L53">    suspend fun finalizar(id: Int, ruta: String, capturada: Boolean) = withContext(Dispatchers.IO) {</span>
+<span class="fc" id="L54">        val archivo = File(ruta)</span>
+        // El callback solo puede operar dentro de la carpeta que corresponde a este ID.
+<span class="pc bpc" id="L56" title="1 of 6 branches missed.">        require(archivo.canonicalFile.parentFile == carpeta(id).canonicalFile &amp;&amp; archivo.extension == &quot;pending&quot;)</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (!capturada) {</span>
+<span class="fc" id="L58">            archivo.delete()</span>
+<span class="fc" id="L59">            return@withContext</span>
+        }
+<span class="fc" id="L61">        try {</span>
+<span class="fc" id="L62">            comprobarAcceso(id)</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">            check(archivo.length() &gt; 0) { &quot;La cámara no entregó una fotografía&quot; }</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            check(archivo.renameTo(File(archivo.parentFile, &quot;${archivo.nameWithoutExtension}.jpg&quot;))) {</span>
+<span class="nc" id="L65">                &quot;No se pudo conservar la fotografía&quot;</span>
+            }
+<span class="fc" id="L67">        } catch (e: Exception) {</span>
+<span class="fc" id="L68">            archivo.delete()</span>
+<span class="fc" id="L69">            throw e</span>
+        }
+<span class="pc" id="L71">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

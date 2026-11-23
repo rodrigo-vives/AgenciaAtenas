@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.usuarios</a> &gt; <span class="el_source">UsuarioRepository.kt</span></div><h1>UsuarioRepository.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.usuarios
+
+import com.agencia.atenas.data.red.*
+import com.agencia.atenas.utils.SesionActual
+import kotlinx.coroutines.flow.map
+
+/** El servidor valida la contraseña; los IDs utilizados son siempre los de SQL. */
+<span class="fc" id="L8">class UsuarioRepository {</span>
+    suspend fun autenticarEnBackend(login: String, password: String): UsuarioEntity? {
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        val perfil = ClienteAtenas.autenticar(login.trim(), password) ?: return null</span>
+<span class="fc bfc" id="L11" title="All 6 branches covered.">        if (perfil.id &lt;= 0 || perfil.activo != 1 || perfil.rol !in listOf(Roles.EJECUTIVO, Roles.SUPERVISOR)) return null</span>
+<span class="fc" id="L12">        return perfil.entidad()</span>
+    }
+<span class="fc" id="L14">    fun observarCuentaActual() = DatosRemotos.datos.map { resumen -&gt; resumen.usuarios.firstOrNull { it.id == SesionActual.usuarioId } }</span>
+<span class="fc" id="L15">    fun ejecutivos() = DatosRemotos.datos.map { resumen -&gt; resumen.usuarios.filter { it.activo &amp;&amp; it.rol == Roles.EJECUTIVO }.sortedBy { it.usuario } }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

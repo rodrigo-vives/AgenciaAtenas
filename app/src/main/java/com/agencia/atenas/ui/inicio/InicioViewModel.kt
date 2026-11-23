@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.oportunidades.OportunidadRepository
 import com.agencia.atenas.data.usuarios.UsuarioRepository
 
@@ -16,9 +15,8 @@ import com.agencia.atenas.data.usuarios.UsuarioRepository
  * La asignación se pide al Repository: el ViewModel no actualiza tablas directamente.
  */
 class InicioViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.obtenerBaseDeDatos(application)
-    private val repository = OportunidadRepository(db)
-    val ejecutivos = UsuarioRepository(db).ejecutivos()
+    private val repository = OportunidadRepository()
+    val ejecutivos = UsuarioRepository().ejecutivos()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val _uiState = MutableStateFlow(InicioUiState())
     val uiState = _uiState.asStateFlow()

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UbicacionesRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.ubicaciones</a> &gt; <span class="el_source">UbicacionesRepository.kt</span></div><h1>UbicacionesRepository.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.ubicaciones
+
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** Descarga una vez por proceso y comparte la lista en memoria entre los formularios.
+ * No guarda ubicaciones en Room ni modifica el backend. Reintentar fuerza otra consulta.
+ */
+<span class="pc" id="L9">class UbicacionesRepository(private val api: UbicacionesApi = ClienteUbicaciones.api) {</span>
+<span class="fc" id="L10">    private val mutex = Mutex()</span>
+    private var guardadas: List&lt;RegionDto&gt;? = null
+
+<span class="fc" id="L13">    suspend fun obtener(forzar: Boolean = false): List&lt;RegionDto&gt; = mutex.withLock {</span>
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (!forzar) guardadas?.let { return@withLock it }</span>
+<span class="fc" id="L15">        val respuesta = api.obtenerRegiones()</span>
+<span class="fc bfc" id="L16" title="All 6 branches covered.">        require(respuesta.error == null &amp;&amp; !respuesta.exceededTransferLimit) { &quot;El servicio no entregó una lista completa&quot; }</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        val filas = requireNotNull(respuesta.features) { &quot;El servicio no entregó ubicaciones&quot; }</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">        require(filas.isNotEmpty()) { &quot;El servicio devolvió una lista vacía&quot; }</span>
+<span class="fc" id="L19">        val atributos = filas.map { fila -&gt;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            val a = requireNotNull(fila.attributes)</span>
+<span class="fc bfc" id="L21" title="All 20 branches covered.">            require(!a.codigoRegion.isNullOrBlank() &amp;&amp; !a.region.isNullOrBlank() &amp;&amp; !a.comuna.isNullOrBlank()) { &quot;Respuesta de ubicaciones incompleta&quot; }</span>
+<span class="fc" id="L22">            a</span>
+        }
+<span class="fc" id="L24">        val regiones = atributos.groupBy { it.codigoRegion!!.trim() }.map { (codigo, comunas) -&gt;</span>
+<span class="fc" id="L25">            RegionDto(codigo, comunas.first().region!!.trim(), comunas.map { it.comuna!!.trim() }</span>
+<span class="fc" id="L26">                .distinctBy(::claveNombreUbicacion).sortedBy(::claveNombreUbicacion))</span>
+<span class="fc" id="L27">        }.sortedBy { it.codigo.toIntOrNull() ?: Int.MAX_VALUE }</span>
+<span class="fc" id="L28">        guardadas = regiones</span>
+<span class="fc" id="L29">        regiones</span>
+<span class="fc" id="L30">    }</span>
+
+    companion object {
+<span class="pc" id="L33">        val compartido: UbicacionesRepository by lazy { UbicacionesRepository() }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

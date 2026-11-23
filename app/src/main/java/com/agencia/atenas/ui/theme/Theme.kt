@@ -13,31 +13,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = ColorPrincipalTemaOscuro,
+    secondary = ColorSecundarioTemaOscuro,
+    tertiary = ColorTerciarioTemaOscuro
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = ColorPrincipalTemaClaro,
+    secondary = ColorSecundarioTemaClaro,
+    tertiary = ColorTerciarioTemaClaro
 
 
 )
 
 private val PaletaMarca = lightColorScheme(
-    primary = AcentoIngreso,
-    onPrimary = SuperficieIngreso,
-    background = FondoIngreso,
-    onBackground = AzulMarca,
-    surface = SuperficieIngreso,
-    onSurface = AzulMarca,
-    onSurfaceVariant = TextoSecundarioIngreso,
-    outline = BordeIngreso,
-    outlineVariant = BordeTarjetaIngreso,
-    inverseSurface = AzulMarca,
-    inverseOnSurface = FondoIngreso
+    primary = ColorPrincipal,
+    onPrimary = TextoBotonPrincipal,
+    background = FondoPantalla,
+    onBackground = TextoPrincipal,
+    surface = FondoTarjeta,
+    onSurface = TextoPrincipal,
+    onSurfaceVariant = TextoSecundario,
+    outline = BordeCampo,
+    outlineVariant = BordeTarjeta,
+    inverseSurface = FondoEncabezado,
+    inverseOnSurface = TextoEncabezado
 )
 
 // Ingreso y perfil comparten la paleta de marca.

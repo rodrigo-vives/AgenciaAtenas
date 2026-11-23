@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PerfilApi.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.red</a> &gt; <span class="el_source">PerfilApi.kt</span></div><h1>PerfilApi.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.red
+
+import okhttp3.Credentials
+import com.google.gson.annotations.SerializedName
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonParser
+import com.agencia.atenas.utils.SesionActual
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Header
+
+<span class="pc" id="L14">data class PerfilRemoto(@SerializedName(&quot;id_usuario&quot;) val id: Int = 0,</span>
+<span class="pc" id="L15">    val usuario: String, val nombre: String, val rol: String, val activo: Int)</span>
+
+interface PerfilApi {
+    @GET(&quot;api/perfil&quot;)
+    suspend fun perfil(@Header(&quot;Authorization&quot;) credenciales: String): Response&lt;PerfilRemoto&gt;
+}
+
+object ClienteAtenas {
+    // Una sola URL para todas las operaciones. HTTP local está permitido solo en debug.
+    const val URL_BASE = &quot;http://10.0.2.2:8080/&quot;
+<span class="pc" id="L25">    private val retrofit: Retrofit by lazy {</span>
+<span class="nc" id="L26">        Retrofit.Builder().baseUrl(URL_BASE)</span>
+            // Incluir null permite quitar la organización o el contacto al editar.
+<span class="nc" id="L28">            .addConverterFactory(GsonConverterFactory.create(GsonBuilder().serializeNulls().create()))</span>
+<span class="nc" id="L29">            .build()</span>
+    }
+<span class="pc" id="L31">    private val api: PerfilApi by lazy { retrofit.create(PerfilApi::class.java) }</span>
+<span class="pc" id="L32">    val servicio: AgenciaApi by lazy { retrofit.create(AgenciaApi::class.java) }</span>
+
+<span class="fc" id="L34">    suspend fun &lt;T&gt; solicitar(peticion: suspend (AgenciaApi, String) -&gt; Response&lt;T&gt;): T {</span>
+<span class="fc" id="L35">        val version = SesionActual.version</span>
+<span class="fc" id="L36">        val respuesta = peticion(servicio, SesionActual.autorizacion())</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        check(version == SesionActual.version) { &quot;La sesión cambió; vuelve a consultar&quot; }</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (!respuesta.isSuccessful) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (respuesta.code() == 401) throw SesionBackendNoValida()</span>
+<span class="fc" id="L40">            val mensaje = run {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                val json = respuesta.errorBody()?.string()</span>
+<span class="pc bpc" id="L42" title="1 of 10 branches missed.">                runCatching { JsonParser.parseString(json).asJsonObject.let { it.get(&quot;error&quot;)?.asString ?: it.get(&quot;mensaje&quot;)?.asString } }.getOrNull()</span>
+<span class="fc" id="L43">                    ?: &quot;El servidor rechazó la operación (${respuesta.code()})&quot;</span>
+            }
+<span class="fc" id="L45">            error(mensaje)</span>
+        }
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        return checkNotNull(respuesta.body()) { &quot;El servidor devolvió una respuesta vacía&quot; }</span>
+    }
+
+<span class="nc" id="L50">    suspend fun autenticarConSesion(): PerfilRemoto {</span>
+<span class="nc" id="L51">        val respuesta = api.perfil(SesionActual.autorizacion())</span>
+<span class="nc bnc" id="L52" title="All 4 branches missed.">        if (respuesta.code() == 401 || respuesta.code() == 403) throw SesionBackendNoValida()</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (!respuesta.isSuccessful) throw retrofit2.HttpException(respuesta)</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        return checkNotNull(respuesta.body())</span>
+    }
+
+<span class="nc" id="L57">    suspend fun autenticar(usuario: String, password: String): PerfilRemoto? {</span>
+<span class="nc" id="L58">        val respuesta = api.perfil(Credentials.basic(usuario, password, Charsets.UTF_8))</span>
+<span class="nc bnc" id="L59" title="All 4 branches missed.">        if (respuesta.code() == 401 || respuesta.code() == 403) return null</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (!respuesta.isSuccessful) throw retrofit2.HttpException(respuesta)</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        return checkNotNull(respuesta.body())</span>
+    }
+}
+
+<span class="fc" id="L65">class SesionBackendNoValida : IllegalStateException(&quot;La sesión no está vigente. Cierra sesión y vuelve a entrar.&quot;)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

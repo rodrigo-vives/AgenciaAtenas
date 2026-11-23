@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegionDto.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.ubicaciones</a> &gt; <span class="el_source">RegionDto.kt</span></div><h1>RegionDto.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.ubicaciones
+
+import com.google.gson.annotations.SerializedName
+import java.text.Normalizer
+import java.util.Locale
+
+/** Forma de la respuesta pública de MINVU; no son tablas ni datos del backend propio. */
+<span class="fc" id="L8">data class RespuestaUbicacionesDto(</span>
+<span class="fc" id="L9">    val features: List&lt;ComunaExternaDto&gt;? = null,</span>
+<span class="fc" id="L10">    val error: ErrorUbicacionesDto? = null,</span>
+<span class="fc" id="L11">    val exceededTransferLimit: Boolean = false</span>
+<span class="fc" id="L12">)</span>
+<span class="fc" id="L13">data class ComunaExternaDto(val attributes: AtributosComunaDto?)</span>
+<span class="fc" id="L14">data class AtributosComunaDto(</span>
+<span class="fc" id="L15">    @SerializedName(&quot;CUT_REG&quot;) val codigoRegion: String?,</span>
+<span class="fc" id="L16">    @SerializedName(&quot;REGION&quot;) val region: String?,</span>
+<span class="pc" id="L17">    @SerializedName(&quot;CUT_COM&quot;) val codigoComuna: String?,</span>
+<span class="fc" id="L18">    @SerializedName(&quot;COMUNA&quot;) val comuna: String?</span>
+)
+<span class="pc" id="L20">data class ErrorUbicacionesDto(val code: Int?, val message: String?)</span>
+
+/** Modelo sencillo que reciben los selectores, una vez agrupada la respuesta. */
+<span class="fc" id="L23">data class RegionDto(val codigo: String, val nombre: String, val comunas: List&lt;String&gt;)</span>
+
+<span class="fc" id="L25">fun claveNombreUbicacion(valor: String): String = Normalizer.normalize(valor.trim(), Normalizer.Form.NFD)</span>
+<span class="fc" id="L26">    .replace(Regex(&quot;\\p{M}+&quot;), &quot;&quot;).lowercase(Locale.ROOT).replace(Regex(&quot;\\s+&quot;), &quot; &quot;)</span>
+
+/** Reconoce nombres anteriores como Metropolitana sin reescribir los valores guardados. */
+fun claveRegion(valor: String): String {
+<span class="fc" id="L30">    val nombre = claveNombreUbicacion(valor).removePrefix(&quot;region &quot;).removePrefix(&quot;de &quot;)</span>
+<span class="fc" id="L31">    return when {</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        nombre.contains(&quot;metropolitana&quot;) -&gt; &quot;metropolitana&quot;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        nombre.contains(&quot;higgins&quot;) -&gt; &quot;ohiggins&quot;</span>
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        nombre.startsWith(&quot;aysen&quot;) || nombre.startsWith(&quot;aisen&quot;) -&gt; &quot;aysen&quot;</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        nombre.startsWith(&quot;magallanes&quot;) -&gt; &quot;magallanes&quot;</span>
+<span class="fc" id="L36">        else -&gt; nombre.removePrefix(&quot;la &quot;)</span>
+    }
+}
+
+<span class="fc" id="L40">fun mismaRegion(anterior: String, nueva: String): Boolean = claveRegion(anterior) == claveRegion(nueva)</span>
+fun buscarRegion(regiones: List&lt;RegionDto&gt;, nombre: String): RegionDto? =
+<span class="fc" id="L42">    regiones.firstOrNull { mismaRegion(it.nombre, nombre) }</span>
+
+/** Se usa solo cuando el usuario cambia la región; nunca al cargar una edición. */
+fun comunaAlCambiarRegion(anterior: String, nueva: String, comuna: String): String =
+<span class="fc bfc" id="L46" title="All 2 branches covered.">    if (mismaRegion(anterior, nueva)) comuna else &quot;&quot;</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CrearViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.oportunidades.formulario</a> &gt; <span class="el_source">CrearViewModel.kt</span></div><h1>CrearViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.oportunidades.formulario
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.agencia.atenas.utils.validacion.Fechas
+import com.agencia.atenas.utils.SesionActual
+import com.agencia.atenas.utils.validacion.validarOportunidad
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import com.agencia.atenas.data.catalogos.CatalogoRepository
+import com.agencia.atenas.data.catalogos.ContactoEntity
+import com.agencia.atenas.data.catalogos.OrganizacionEntity
+import com.agencia.atenas.data.oportunidades.EstadoOportunidad
+import com.agencia.atenas.data.oportunidades.GestionOportunidadEntity
+import com.agencia.atenas.data.oportunidades.OportunidadDetalle
+import com.agencia.atenas.data.oportunidades.OportunidadRepository
+
+/**
+ * Coordina el formulario sin escribir SQL ni navegar.
+ * Los catálogos y usuarios se relacionan por ID. Los nombres del UiState
+ * son etiquetas temporales de pantalla y nunca se copian a la oportunidad guardada.
+ */
+<span class="fc" id="L29">class CrearViewModel(application: Application) : AndroidViewModel(application) {</span>
+<span class="pc" id="L30">    val ubicaciones by lazy { com.agencia.atenas.ui.ubicaciones.UbicacionesFormulario(viewModelScope) }</span>
+<span class="fc" id="L31">    private val repository = OportunidadRepository()</span>
+<span class="fc" id="L32">    private val catalogos = CatalogoRepository()</span>
+
+    // stateIn convierte los Flow de el backend en StateFlow con una lista inicial vacía.
+    // WhileSubscribed mantiene la consulta mientras la UI la observa y espera cinco
+    // segundos antes de detenerla, para evitar reinicios por cambios breves de pantalla.
+<span class="pc" id="L37">    val organizaciones = catalogos.organizaciones()</span>
+<span class="fc" id="L38">        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())</span>
+<span class="pc" id="L39">    val contactos = catalogos.contactos()</span>
+<span class="fc" id="L40">        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())</span>
+
+<span class="fc" id="L42">    private val _uiState = MutableStateFlow(CrearUiState(</span>
+<span class="fc" id="L43">        responsable = SesionActual.usuario,</span>
+<span class="fc" id="L44">        fechaDeteccion = Fechas.visible(Fechas.hoy())</span>
+    ))
+<span class="fc" id="L46">    val uiState = _uiState.asStateFlow()</span>
+    private var inicializado = false
+    private var anterior: OportunidadDetalle? = null
+
+    fun cargar(id: Int) {
+        // Evitar que una recomposición vuelva a cargar y borre cambios aún sin guardar.
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (inicializado) return</span>
+<span class="fc" id="L53">        inicializado = true</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (id == 0) return</span>
+
+<span class="fc" id="L56">        viewModelScope.launch {</span>
+<span class="fc" id="L57">            _uiState.update { it.copy(cargando = true) }</span>
+<span class="fc" id="L58">            try {</span>
+<span class="fc" id="L59">                val detalle = repository.obtener(id)</span>
+<span class="fc" id="L60">                anterior = detalle</span>
+<span class="fc" id="L61">                _uiState.value = crearEstadoDeEdicion(detalle)</span>
+<span class="nc" id="L62">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L63">                throw e</span>
+<span class="fc" id="L64">            } catch (e: Exception) {</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                _uiState.update { it.copy(cargando = false, mensaje = e.message ?: &quot;No se pudo cargar&quot;) }</span>
+            }
+<span class="fc" id="L67">        }</span>
+<span class="fc" id="L68">    }</span>
+
+    // El detalle sale de JOIN y trae las etiquetas actuales de las tablas relacionadas.
+    // Convertirlas al UiState sirve para mostrarlas; los vínculos se conservan por ID.
+    private fun crearEstadoDeEdicion(detalle: OportunidadDetalle): CrearUiState {
+<span class="fc" id="L73">        return CrearUiState(</span>
+<span class="fc" id="L74">            id = detalle.id,</span>
+<span class="fc" id="L75">            organizacionId = detalle.organizacionId,</span>
+<span class="fc" id="L76">            contactoId = detalle.contactoId,</span>
+<span class="fc" id="L77">            nombreOportunidad = detalle.nombreOportunidad,</span>
+<span class="fc" id="L78">            tipoOportunidad = detalle.tipoOportunidad,</span>
+<span class="fc" id="L79">            descripcion = detalle.descripcion,</span>
+<span class="fc" id="L80">            historialObservaciones = detalle.historialObservaciones,</span>
+<span class="fc" id="L81">            fuenteInformacion = detalle.fuenteInformacion,</span>
+<span class="fc" id="L82">            fechaDeteccion = Fechas.visible(detalle.fechaDeteccion),</span>
+<span class="fc" id="L83">            responsable = detalle.responsable,</span>
+<span class="fc" id="L84">            prioridad = detalle.prioridad,</span>
+<span class="fc" id="L85">            potencialComercial = detalle.potencialComercial,</span>
+<span class="fc" id="L86">            fechaInicio = Fechas.visible(detalle.fechaInicio),</span>
+<span class="fc" id="L87">            fechaTermino = Fechas.visible(detalle.fechaTermino),</span>
+<span class="fc" id="L88">            horario = detalle.horario,</span>
+<span class="fc" id="L89">            ubicacionGeneral = detalle.ubicacionGeneral,</span>
+<span class="fc" id="L90">            comuna = detalle.comuna,</span>
+<span class="fc" id="L91">            region = detalle.region,</span>
+<span class="fc" id="L92">            publicoEsperado = detalle.publicoEsperado,</span>
+<span class="fc" id="L93">            publicoObjetivo = detalle.publicoObjetivo,</span>
+<span class="pc bpc" id="L94" title="2 of 4 branches missed.">            cantidadAsistentes = detalle.cantidadAsistentes?.toString().orEmpty(),</span>
+<span class="fc" id="L95">            condicionesParticipacion = detalle.condicionesParticipacion,</span>
+<span class="fc" id="L96">            requisitos = detalle.requisitos,</span>
+<span class="fc" id="L97">            espaciosDisponibles = detalle.espaciosDisponibles,</span>
+<span class="fc" id="L98">            costosReferenciales = detalle.costosReferenciales,</span>
+<span class="fc" id="L99">            nombreOrganizacion = detalle.nombreOrganizacion,</span>
+<span class="fc" id="L100">            tipoOrganizacion = detalle.tipoOrganizacion,</span>
+<span class="fc" id="L101">            rubroOrganizacion = detalle.rubroOrganizacion,</span>
+<span class="fc" id="L102">            nombreContacto = detalle.nombreContacto,</span>
+<span class="fc" id="L103">            cargoContacto = detalle.cargoContacto,</span>
+<span class="fc" id="L104">            areaContacto = detalle.areaContacto,</span>
+<span class="fc" id="L105">            correoContacto = detalle.correoContacto,</span>
+<span class="fc" id="L106">            telefonoContacto = detalle.telefonoContacto,</span>
+<span class="fc" id="L107">            medioContactoPreferente = detalle.medioContactoPreferente</span>
+        )
+    }
+
+    fun cambiar(clave: String, valor: String) {
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (_uiState.value.guardando) return</span>
+<span class="fc" id="L113">        _uiState.update { actual -&gt;</span>
+<span class="fc bfc" id="L114" title="All 32 branches covered.">            val nuevo = when (clave) {</span>
+<span class="fc" id="L115">                &quot;nombreOportunidad&quot; -&gt; actual.copy(nombreOportunidad = valor)</span>
+<span class="fc" id="L116">                &quot;tipoOportunidad&quot; -&gt; actual.copy(tipoOportunidad = valor)</span>
+<span class="fc" id="L117">                &quot;descripcion&quot; -&gt; actual.copy(descripcion = valor)</span>
+<span class="fc" id="L118">                &quot;historialObservaciones&quot; -&gt; actual.copy(historialObservaciones = valor)</span>
+<span class="fc" id="L119">                &quot;fuenteInformacion&quot; -&gt; actual.copy(fuenteInformacion = valor)</span>
+<span class="fc" id="L120">                &quot;fechaDeteccion&quot; -&gt; actual.copy(fechaDeteccion = valor)</span>
+<span class="fc" id="L121">                &quot;responsable&quot; -&gt; actual.copy(responsable = valor)</span>
+<span class="fc" id="L122">                &quot;prioridad&quot; -&gt; actual.copy(prioridad = valor)</span>
+<span class="fc" id="L123">                &quot;potencialComercial&quot; -&gt; actual.copy(potencialComercial = valor)</span>
+<span class="fc" id="L124">                &quot;fechaInicio&quot; -&gt; actual.copy(fechaInicio = valor)</span>
+<span class="fc" id="L125">                &quot;fechaTermino&quot; -&gt; actual.copy(fechaTermino = valor)</span>
+<span class="fc" id="L126">                &quot;horario&quot; -&gt; actual.copy(horario = valor)</span>
+<span class="fc" id="L127">                &quot;ubicacionGeneral&quot; -&gt; actual.copy(ubicacionGeneral = valor)</span>
+<span class="fc" id="L128">                &quot;comuna&quot; -&gt; actual.copy(comuna = valor)</span>
+<span class="fc" id="L129">                &quot;region&quot; -&gt; actual.copy(region = valor, comuna = com.agencia.atenas.data.ubicaciones.comunaAlCambiarRegion(actual.region, valor, actual.comuna))</span>
+<span class="fc" id="L130">                &quot;publicoEsperado&quot; -&gt; actual.copy(publicoEsperado = valor)</span>
+<span class="fc" id="L131">                &quot;publicoObjetivo&quot; -&gt; actual.copy(publicoObjetivo = valor)</span>
+<span class="fc" id="L132">                &quot;cantidadAsistentes&quot; -&gt; actual.copy(cantidadAsistentes = valor)</span>
+<span class="fc" id="L133">                &quot;condicionesParticipacion&quot; -&gt; actual.copy(condicionesParticipacion = valor)</span>
+<span class="fc" id="L134">                &quot;requisitos&quot; -&gt; actual.copy(requisitos = valor)</span>
+<span class="fc" id="L135">                &quot;espaciosDisponibles&quot; -&gt; actual.copy(espaciosDisponibles = valor)</span>
+<span class="fc" id="L136">                &quot;costosReferenciales&quot; -&gt; actual.copy(costosReferenciales = valor)</span>
+<span class="fc" id="L137">                &quot;nombreOrganizacion&quot; -&gt; actual.copy(nombreOrganizacion = valor)</span>
+<span class="fc" id="L138">                &quot;tipoOrganizacion&quot; -&gt; actual.copy(tipoOrganizacion = valor)</span>
+<span class="fc" id="L139">                &quot;rubroOrganizacion&quot; -&gt; actual.copy(rubroOrganizacion = valor)</span>
+<span class="fc" id="L140">                &quot;nombreContacto&quot; -&gt; actual.copy(nombreContacto = valor)</span>
+<span class="fc" id="L141">                &quot;cargoContacto&quot; -&gt; actual.copy(cargoContacto = valor)</span>
+<span class="fc" id="L142">                &quot;areaContacto&quot; -&gt; actual.copy(areaContacto = valor)</span>
+<span class="fc" id="L143">                &quot;correoContacto&quot; -&gt; actual.copy(correoContacto = valor)</span>
+<span class="fc" id="L144">                &quot;telefonoContacto&quot; -&gt; actual.copy(telefonoContacto = valor)</span>
+<span class="fc" id="L145">                &quot;medioContactoPreferente&quot; -&gt; actual.copy(medioContactoPreferente = valor)</span>
+<span class="fc" id="L146">                else -&gt; actual</span>
+            }
+            // copy no modifica la instancia anterior. Publica otra conservando los demás
+            // valores. Quitar solo esta clave limpia el error del campo que se está editando.
+<span class="fc" id="L150">            nuevo.copy(errores = actual.errores - clave, mensaje = &quot;&quot;)</span>
+        }
+<span class="fc" id="L152">    }</span>
+
+    // Métodos del primer ejercicio: delegan en el mismo mecanismo de actualización.
+<span class="fc" id="L155">    fun cambiarNombre(valor: String) = cambiar(&quot;nombreOportunidad&quot;, valor)</span>
+<span class="fc" id="L156">    fun cambiarDescripcion(valor: String) = cambiar(&quot;descripcion&quot;, valor)</span>
+
+    fun elegirOrganizacion(org: OrganizacionEntity) {
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        if (_uiState.value.guardando) return</span>
+<span class="fc" id="L160">        _uiState.update {</span>
+            // Al cambiar de organización hay que retirar el contacto anterior; de otro
+            // modo podría quedar seleccionada una persona de otra organización.
+<span class="fc" id="L163">            it.copy(</span>
+<span class="fc" id="L164">                organizacionId = org.id,</span>
+<span class="fc" id="L165">                nombreOrganizacion = org.nombre,</span>
+<span class="fc" id="L166">                tipoOrganizacion = org.tipo,</span>
+<span class="fc" id="L167">                rubroOrganizacion = org.rubro,</span>
+<span class="fc" id="L168">                contactoId = null,</span>
+<span class="fc" id="L169">                nombreContacto = &quot;&quot;, cargoContacto = &quot;&quot;, areaContacto = &quot;&quot;,</span>
+<span class="fc" id="L170">                correoContacto = &quot;&quot;, telefonoContacto = &quot;&quot;, medioContactoPreferente = &quot;&quot;</span>
+<span class="fc" id="L171">            )</span>
+        }
+<span class="fc" id="L173">    }</span>
+
+    fun elegirContacto(contacto: ContactoEntity) {
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (_uiState.value.guardando) return</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">        if (contacto.organizacionId != _uiState.value.organizacionId) return</span>
+<span class="fc" id="L178">        _uiState.update {</span>
+<span class="fc" id="L179">            it.copy(</span>
+<span class="fc" id="L180">                contactoId = contacto.id,</span>
+<span class="fc" id="L181">                nombreContacto = contacto.nombre,</span>
+<span class="fc" id="L182">                cargoContacto = contacto.cargo,</span>
+<span class="fc" id="L183">                areaContacto = contacto.area,</span>
+<span class="fc" id="L184">                correoContacto = contacto.correo,</span>
+<span class="fc" id="L185">                telefonoContacto = contacto.telefono,</span>
+<span class="fc" id="L186">                medioContactoPreferente = contacto.medio</span>
+<span class="fc" id="L187">            )</span>
+        }
+<span class="fc" id="L189">    }</span>
+
+    fun validarFormulario(): Boolean {
+<span class="fc" id="L192">        val errores = validarOportunidad(_uiState.value)</span>
+<span class="fc" id="L193">        _uiState.update { it.copy(errores = errores) }</span>
+<span class="fc" id="L194">        return errores.isEmpty()</span>
+    }
+
+    fun guardar() {
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">        if (_uiState.value.guardando || _uiState.value.cargando) return</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (!validarFormulario()) return</span>
+<span class="fc" id="L200">        val estado = _uiState.value</span>
+<span class="fc" id="L201">        _uiState.update { it.copy(guardando = true, mensaje = &quot;&quot;) }</span>
+
+        // el backend es suspendido. La corrutina espera el resultado sin bloquear la interfaz.
+        // Solo se publica guardadoId tras el éxito; la pantalla lo observa para navegar.
+<span class="fc" id="L205">        viewModelScope.launch {</span>
+<span class="fc" id="L206">            try {</span>
+<span class="fc" id="L207">                val registro = crearRegistro(estado)</span>
+<span class="fc" id="L208">                val id = repository.guardar(registro, estado.contactoId)</span>
+<span class="fc" id="L209">                _uiState.update { it.copy(guardando = false, guardadoId = id) }</span>
+<span class="nc" id="L210">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L211">                throw e</span>
+<span class="fc" id="L212">            } catch (e: Exception) {</span>
+                // No se borra el borrador: el usuario conserva sus datos para reintentar.
+<span class="fc" id="L214">                _uiState.update {</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">                    it.copy(guardando = false, mensaje = e.message ?: &quot;No se pudo guardar&quot;)</span>
+                }
+            }
+<span class="fc" id="L218">        }</span>
+<span class="fc" id="L219">    }</span>
+
+    private fun crearRegistro(estado: CrearUiState): GestionOportunidadEntity {
+        // La validación ya verificó las fechas. En el backend se guarda ISO para ordenarlas.
+        // cantidadAsistentes vacío se transforma en null: desconocido es distinto de cero.
+        // No hay argumentos nombreOrganizacion/correoContacto: viven en sus propias tablas.
+<span class="fc" id="L225">        return GestionOportunidadEntity(</span>
+<span class="fc" id="L226">            id = estado.id,</span>
+<span class="fc" id="L227">            nombreOportunidad = estado.nombreOportunidad.trim(),</span>
+<span class="fc" id="L228">            tipoOportunidad = estado.tipoOportunidad.trim(),</span>
+<span class="fc" id="L229">            descripcion = estado.descripcion.trim(),</span>
+<span class="fc" id="L230">            fuenteInformacion = estado.fuenteInformacion.trim(),</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">            fechaDeteccion = Fechas.aIso(estado.fechaDeteccion).orEmpty(),</span>
+<span class="fc" id="L232">            prioridad = estado.prioridad.trim(),</span>
+<span class="fc" id="L233">            potencialComercial = estado.potencialComercial.trim(),</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">            fechaInicio = Fechas.aIso(estado.fechaInicio).orEmpty(),</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">            fechaTermino = Fechas.aIso(estado.fechaTermino).orEmpty(),</span>
+<span class="fc" id="L236">            horario = estado.horario.trim(),</span>
+<span class="fc" id="L237">            comuna = estado.comuna.trim(),</span>
+<span class="fc" id="L238">            region = estado.region.trim(),</span>
+<span class="fc" id="L239">            publicoEsperado = estado.publicoEsperado.trim(),</span>
+<span class="fc" id="L240">            cantidadAsistentes = estado.cantidadAsistentes.trim().toIntOrNull(),</span>
+<span class="fc" id="L241">            condicionesParticipacion = estado.condicionesParticipacion.trim(),</span>
+<span class="fc" id="L242">            costosReferenciales = estado.costosReferenciales.trim(),</span>
+<span class="fc bfc" id="L243" title="All 4 branches covered.">            estado = anterior?.estado ?: EstadoOportunidad.IDENTIFICADO,</span>
+            // La columna conserva su nombre histórico; el historial de gestiones está en Seguimiento.
+<span class="fc" id="L245">            historialObservaciones = estado.historialObservaciones.trim(),</span>
+<span class="fc" id="L246">            ubicacionGeneral = estado.ubicacionGeneral.trim(),</span>
+<span class="fc" id="L247">            publicoObjetivo = estado.publicoObjetivo.trim(),</span>
+<span class="fc" id="L248">            requisitos = estado.requisitos.trim(),</span>
+<span class="fc" id="L249">            espaciosDisponibles = estado.espaciosDisponibles.trim(),</span>
+<span class="fc" id="L250">            fechaUltimaActualizacion = Fechas.ahora(),</span>
+<span class="pc bpc" id="L251" title="1 of 4 branches missed.">            responsableId = anterior?.responsableId ?: checkNotNull(SesionActual.usuarioId),</span>
+<span class="fc" id="L252">            organizacionId = estado.organizacionId</span>
+        )
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

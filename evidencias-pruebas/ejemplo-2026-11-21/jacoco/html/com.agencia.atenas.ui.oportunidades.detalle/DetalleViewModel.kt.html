@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DetalleViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.oportunidades.detalle</a> &gt; <span class="el_source">DetalleViewModel.kt</span></div><h1>DetalleViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.oportunidades.detalle
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.agencia.atenas.utils.validacion.Fechas
+import com.agencia.atenas.utils.SesionActual
+import com.agencia.atenas.utils.validacion.validarSeguimiento
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import com.agencia.atenas.data.oportunidades.EstadoOportunidad
+import com.agencia.atenas.data.oportunidades.OportunidadRepository
+import com.agencia.atenas.data.oportunidades.SeguimientoEntity
+
+/**
+ * Detalle y Seguimiento tienen instancias propias de esta clase, una por destino.
+ * Una gestión libre registra lo ocurrido. Al resolver una próxima acción se precarga
+ * su texto y se exige un resultado; Repository enlaza ambos registros en transacción.
+ */
+<span class="fc" id="L25">class DetalleViewModel(application: Application) : AndroidViewModel(application) {</span>
+<span class="fc" id="L26">    private val repository = OportunidadRepository()</span>
+<span class="fc" id="L27">    private val _uiState = MutableStateFlow(DetalleUiState())</span>
+<span class="fc" id="L28">    val uiState = _uiState.asStateFlow()</span>
+    private var consultaHistorial: Job? = null
+    private var solicitudInicialProcesada = false
+
+<span class="fc" id="L32">    fun cargar(id: Int, pendienteInicialId: Int = 0) {</span>
+        // Se cancela el collect anterior: volver a primer plano no duplica observadores.
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        consultaHistorial?.cancel()</span>
+<span class="fc" id="L35">        consultaHistorial = viewModelScope.launch {</span>
+<span class="fc" id="L36">            try {</span>
+<span class="fc" id="L37">                val oportunidad = repository.obtener(id)</span>
+<span class="fc" id="L38">                _uiState.update { it.copy(item = oportunidad, cargando = false) }</span>
+<span class="fc" id="L39">                combine(repository.seguimientos(id), repository.resultados(id), repository.observar()) { historial, resultados, oportunidades -&gt;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                    Triple(historial, resultados, oportunidades.firstOrNull { it.id == id })</span>
+<span class="pc" id="L41">                }.collect { (historial, resultados, actual) -&gt;</span>
+<span class="fc" id="L42">                    _uiState.update { it.copy(item = actual, historial = historial, resultados = resultados,</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                        esError = if (actual == null) true else it.esError,</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                        mensaje = if (actual == null) &quot;La oportunidad ya no está disponible para esta cuenta&quot; else it.mensaje) }</span>
+                    // Un acceso desde Inicio puede pedir resolver una tarea concreta.
+                    // Se procesa una vez para no pisar el resultado mientras se escribe.
+<span class="fc bfc" id="L47" title="All 4 branches covered.">                    if (!solicitudInicialProcesada &amp;&amp; pendienteInicialId &gt; 0) {</span>
+<span class="fc" id="L48">                        solicitudInicialProcesada = true</span>
+<span class="fc" id="L49">                        prepararResolucion(pendienteInicialId)</span>
+                    }
+<span class="fc" id="L51">                }</span>
+<span class="fc" id="L52">            } catch (e: CancellationException) {</span>
+<span class="fc" id="L53">                throw e</span>
+<span class="fc" id="L54">            } catch (e: Exception) {</span>
+<span class="fc" id="L55">                _uiState.update {</span>
+<span class="fc" id="L56">                    it.copy(item = null, historial = emptyList(), cargando = false,</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                        esError = true, mensaje = e.message ?: &quot;No se pudo cargar la oportunidad&quot;)</span>
+                }
+            }
+<span class="fc" id="L60">        }</span>
+<span class="fc" id="L61">    }</span>
+
+    fun cambiar(clave: String, valor: String) {
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (_uiState.value.ocupado) return</span>
+        // Una resolución usa la acción que estaba programada. El usuario explica el
+        // resultado; cambiar el texto de la tarea original haría ambiguo el historial.
+<span class="fc bfc" id="L67" title="All 4 branches covered.">        if (clave == &quot;accion&quot; &amp;&amp; _uiState.value.pendienteEnResolucionId != null) return</span>
+<span class="fc" id="L68">        _uiState.update { estado -&gt;</span>
+<span class="fc bfc" id="L69" title="All 6 branches covered.">            val nuevo = when (clave) {</span>
+<span class="fc" id="L70">                &quot;accion&quot; -&gt; estado.copy(accion = valor)</span>
+<span class="fc" id="L71">                &quot;resultado&quot; -&gt; estado.copy(resultado = valor)</span>
+<span class="fc" id="L72">                &quot;proximaAccion&quot; -&gt; estado.copy(proximaAccion = valor)</span>
+<span class="fc" id="L73">                &quot;fechaProxima&quot; -&gt; estado.copy(fechaProxima = valor)</span>
+<span class="fc" id="L74">                &quot;observaciones&quot; -&gt; estado.copy(observaciones = valor)</span>
+<span class="fc" id="L75">                else -&gt; estado</span>
+            }
+<span class="fc" id="L77">            nuevo.copy(errores = estado.errores - clave, mensaje = &quot;&quot;)</span>
+        }
+<span class="fc" id="L79">    }</span>
+
+    // Busca la tarea en el historial visible. No reemplaza un borrador con datos escritos:
+    // pide guardarlo o limpiarlo primero para evitar perder una gestión por tocar otro botón.
+    fun prepararResolucion(pendienteId: Int) {
+<span class="fc" id="L84">        val estado = _uiState.value</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (estado.ocupado) return</span>
+<span class="pc bpc" id="L86" title="2 of 8 branches missed.">        if (estado.accion.isNotBlank() || estado.resultado.isNotBlank() ||</span>
+<span class="pc bpc" id="L87" title="4 of 8 branches missed.">            estado.proximaAccion.isNotBlank() || estado.fechaProxima.isNotBlank() ||</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">            estado.observaciones.isNotBlank()) {</span>
+<span class="fc" id="L89">            _uiState.update { it.copy(esError = true, mensaje = &quot;Guarda o limpia el formulario antes de elegir otra acción&quot;) }</span>
+<span class="fc" id="L90">            return</span>
+        }
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        val fila = estado.historial.firstOrNull { it.seguimiento.id == pendienteId }?.seguimiento</span>
+<span class="fc bfc" id="L93" title="All 4 branches covered.">        if (fila == null || fila.resueltaPorId != null ||</span>
+<span class="pc bpc" id="L94" title="2 of 4 branches missed.">            fila.proximaAccion.isBlank() || fila.fechaProxima.isBlank()) {</span>
+<span class="fc" id="L95">            _uiState.update { it.copy(esError = true, mensaje = &quot;La acción ya se completó o no está disponible&quot;) }</span>
+<span class="fc" id="L96">            return</span>
+        }
+<span class="fc" id="L98">        _uiState.update {</span>
+<span class="fc" id="L99">            it.copy(pendienteEnResolucionId = fila.id,</span>
+<span class="fc" id="L100">                fechaAccionProgramada = Fechas.visible(fila.fechaProxima),</span>
+<span class="fc" id="L101">                accion = fila.proximaAccion, errores = emptyMap(), mensaje = &quot;&quot;)</span>
+        }
+<span class="fc" id="L103">    }</span>
+
+    // Desactivar la opción también retira sus datos: no se guarda una tarea oculta.
+    fun programarProxima(activar: Boolean) {
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (_uiState.value.ocupado) return</span>
+<span class="fc" id="L108">        _uiState.update {</span>
+<span class="fc" id="L109">            it.copy(programarProxima = activar,</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                proximaAccion = if (activar) it.proximaAccion else &quot;&quot;,</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                fechaProxima = if (activar) it.fechaProxima else &quot;&quot;,</span>
+<span class="fc" id="L112">                errores = it.errores - &quot;proximaAccion&quot; - &quot;fechaProxima&quot;)</span>
+        }
+<span class="fc" id="L114">    }</span>
+
+    fun limpiarFormulario() {
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (_uiState.value.ocupado) return</span>
+<span class="fc" id="L118">        _uiState.update {</span>
+<span class="fc" id="L119">            it.copy(accion = &quot;&quot;, resultado = &quot;&quot;, programarProxima = false, proximaAccion = &quot;&quot;, fechaProxima = &quot;&quot;,</span>
+<span class="fc" id="L120">                observaciones = &quot;&quot;, errores = emptyMap(), pendienteEnResolucionId = null,</span>
+<span class="fc" id="L121">                fechaAccionProgramada = &quot;&quot;, mensaje = &quot;&quot;)</span>
+        }
+<span class="fc" id="L123">    }</span>
+
+    fun cambiarEstado(estado: EstadoOportunidad) {
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        val oportunidad = _uiState.value.item ?: return</span>
+<span class="fc" id="L127">        operar {</span>
+<span class="fc" id="L128">            repository.cambiarEstado(oportunidad.id, estado)</span>
+<span class="fc" id="L129">            val actualizado = repository.obtener(oportunidad.id)</span>
+<span class="fc" id="L130">            _uiState.update { it.copy(item = actualizado) }</span>
+<span class="fc" id="L131">        }</span>
+<span class="fc" id="L132">    }</span>
+
+    // Las operaciones suspendidas comparten carga/éxito/error. El bloque recibido describe
+    // qué guardar; este método solo coordina la corrutina y la información de pantalla.
+    private fun operar(operacion: suspend () -&gt; Unit) {
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (_uiState.value.ocupado) return</span>
+<span class="fc" id="L138">        _uiState.update { it.copy(ocupado = true, esError = false, mensaje = &quot;&quot;) }</span>
+<span class="fc" id="L139">        viewModelScope.launch {</span>
+<span class="fc" id="L140">            try {</span>
+<span class="fc" id="L141">                operacion()</span>
+<span class="fc" id="L142">                _uiState.update { it.copy(ocupado = false, esError = false, mensaje = &quot;Cambios guardados correctamente&quot;) }</span>
+<span class="nc" id="L143">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L144">                throw e</span>
+<span class="fc" id="L145">            } catch (e: Exception) {</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">                _uiState.update { it.copy(ocupado = false, esError = true, mensaje = e.message ?: &quot;No se pudo guardar&quot;) }</span>
+            }
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">    }</span>
+
+    fun registrar() {
+<span class="fc" id="L152">        val estado = _uiState.value</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        val oportunidad = estado.item ?: return</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (estado.ocupado) return</span>
+<span class="fc" id="L155">        val errores = validarSeguimiento(estado.accion, estado.resultado,</span>
+<span class="fc" id="L156">            estado.proximaAccion, estado.fechaProxima, estado.observaciones).toMutableMap()</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (estado.programarProxima) {</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (estado.proximaAccion.isBlank()) errores[&quot;proximaAccion&quot;] = &quot;Indica qué acción realizar&quot;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (estado.fechaProxima.isBlank()) errores[&quot;fechaProxima&quot;] = &quot;Indica cuándo realizarla&quot;</span>
+        }
+<span class="fc" id="L161">        _uiState.update { it.copy(errores = errores) }</span>
+<span class="fc bfc" id="L162" title="All 4 branches covered.">        if (errores.isNotEmpty()) return</span>
+
+<span class="fc" id="L164">        operar {</span>
+<span class="fc" id="L165">            val registro = SeguimientoEntity(</span>
+<span class="fc" id="L166">                oportunidadId = oportunidad.id,</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                responsableId = checkNotNull(SesionActual.usuarioId) { &quot;Inicia sesión nuevamente&quot; },</span>
+<span class="fc" id="L168">                fechaHora = Fechas.ahora(),</span>
+<span class="fc" id="L169">                accion = estado.accion.trim(),</span>
+<span class="fc" id="L170">                resultado = estado.resultado.trim(),</span>
+<span class="fc" id="L171">                proximaAccion = estado.proximaAccion.trim(),</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                fechaProxima = Fechas.aIso(estado.fechaProxima).orEmpty(),</span>
+<span class="fc" id="L173">                observaciones = estado.observaciones.trim()</span>
+            )
+<span class="fc" id="L175">            repository.registrar(registro, estado.pendienteEnResolucionId)</span>
+            // Solo limpiar tras confirmar ambas escrituras. Un fallo conserva el borrador.
+<span class="fc" id="L177">            _uiState.update {</span>
+<span class="fc" id="L178">                it.copy(accion = &quot;&quot;, resultado = &quot;&quot;, programarProxima = false, proximaAccion = &quot;&quot;, fechaProxima = &quot;&quot;,</span>
+<span class="fc" id="L179">                    observaciones = &quot;&quot;, pendienteEnResolucionId = null, fechaAccionProgramada = &quot;&quot;)</span>
+            }
+<span class="fc" id="L181">        }</span>
+<span class="fc" id="L182">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

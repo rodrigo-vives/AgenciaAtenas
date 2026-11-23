@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OportunidadDetalle.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.oportunidades</a> &gt; <span class="el_source">OportunidadDetalle.kt</span></div><h1>OportunidadDetalle.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.oportunidades
+
+import androidx.room.Embedded
+import androidx.room.Ignore
+
+/**
+ * Resultado de lectura de un JOIN, NO una tabla. Las pantallas necesitan nombres;
+ * Room los obtiene de sus tablas originales y arma este objeto solo en memoria.
+ * Embedded agrupa las columnas propias de oportunidad. Los getters mantienen legible
+ * el código visual existente sin volver a guardar nombres en la base.
+ */
+<span class="fc" id="L12">data class OportunidadDetalle(</span>
+<span class="fc" id="L13">    @Embedded val oportunidad: GestionOportunidadEntity,</span>
+<span class="fc" id="L14">    val responsable: String,</span>
+<span class="fc" id="L15">    val contactoId: Int?,</span>
+<span class="fc" id="L16">    val nombreOrganizacion: String,</span>
+<span class="fc" id="L17">    val tipoOrganizacion: String,</span>
+<span class="fc" id="L18">    val rubroOrganizacion: String,</span>
+<span class="fc" id="L19">    val nombreContacto: String,</span>
+<span class="fc" id="L20">    val cargoContacto: String,</span>
+<span class="fc" id="L21">    val areaContacto: String,</span>
+<span class="fc" id="L22">    val correoContacto: String,</span>
+<span class="fc" id="L23">    val telefonoContacto: String,</span>
+<span class="fc" id="L24">    val medioContactoPreferente: String</span>
+) {
+    @get:Ignore
+<span class="fc" id="L27">    val responsableId: Int get() = oportunidad.responsableId</span>
+    @get:Ignore
+<span class="fc" id="L29">    val organizacionId: Int? get() = oportunidad.organizacionId</span>
+    @get:Ignore
+<span class="fc" id="L31">    val id: Int get() = oportunidad.id</span>
+    @get:Ignore
+<span class="fc" id="L33">    val nombreOportunidad: String get() = oportunidad.nombreOportunidad</span>
+    @get:Ignore
+<span class="fc" id="L35">    val tipoOportunidad: String get() = oportunidad.tipoOportunidad</span>
+    @get:Ignore
+<span class="fc" id="L37">    val descripcion: String get() = oportunidad.descripcion</span>
+    @get:Ignore
+<span class="fc" id="L39">    val fuenteInformacion: String get() = oportunidad.fuenteInformacion</span>
+    @get:Ignore
+<span class="fc" id="L41">    val fechaDeteccion: String get() = oportunidad.fechaDeteccion</span>
+    @get:Ignore
+<span class="fc" id="L43">    val prioridad: String get() = oportunidad.prioridad</span>
+    @get:Ignore
+<span class="fc" id="L45">    val potencialComercial: String get() = oportunidad.potencialComercial</span>
+    @get:Ignore
+<span class="fc" id="L47">    val fechaInicio: String get() = oportunidad.fechaInicio</span>
+    @get:Ignore
+<span class="fc" id="L49">    val fechaTermino: String get() = oportunidad.fechaTermino</span>
+    @get:Ignore
+<span class="fc" id="L51">    val horario: String get() = oportunidad.horario</span>
+    @get:Ignore
+<span class="fc" id="L53">    val comuna: String get() = oportunidad.comuna</span>
+    @get:Ignore
+<span class="fc" id="L55">    val region: String get() = oportunidad.region</span>
+    @get:Ignore
+<span class="fc" id="L57">    val publicoEsperado: String get() = oportunidad.publicoEsperado</span>
+    @get:Ignore
+<span class="fc" id="L59">    val cantidadAsistentes: Int? get() = oportunidad.cantidadAsistentes</span>
+    @get:Ignore
+<span class="fc" id="L61">    val condicionesParticipacion: String get() = oportunidad.condicionesParticipacion</span>
+    @get:Ignore
+<span class="fc" id="L63">    val costosReferenciales: String get() = oportunidad.costosReferenciales</span>
+    @get:Ignore
+<span class="fc" id="L65">    val estado: EstadoOportunidad get() = oportunidad.estado</span>
+    @get:Ignore
+<span class="fc" id="L67">    val historialObservaciones: String get() = oportunidad.historialObservaciones</span>
+    @get:Ignore
+<span class="fc" id="L69">    val ubicacionGeneral: String get() = oportunidad.ubicacionGeneral</span>
+    @get:Ignore
+<span class="fc" id="L71">    val publicoObjetivo: String get() = oportunidad.publicoObjetivo</span>
+    @get:Ignore
+<span class="fc" id="L73">    val requisitos: String get() = oportunidad.requisitos</span>
+    @get:Ignore
+<span class="fc" id="L75">    val espaciosDisponibles: String get() = oportunidad.espaciosDisponibles</span>
+    @get:Ignore
+<span class="nc" id="L77">    val fechaUltimaActualizacion: String get() = oportunidad.fechaUltimaActualizacion</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,180 +1,116 @@
 package com.agencia.atenas.ui.catalogos
 
+import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.agencia.atenas.ui.componentes.Campo
-import com.agencia.atenas.ui.componentes.MensajeOperacion
-import com.agencia.atenas.ui.componentes.Pagina
-import com.agencia.atenas.ui.componentes.Selector
-import com.agencia.atenas.ui.theme.relleno
-import com.agencia.atenas.ui.theme.soloTexto
-import com.agencia.atenas.ui.theme.BotonGeneral
-import com.agencia.atenas.ui.theme.BotonTexto
+import com.agencia.atenas.ui.componentes.*
+import com.agencia.atenas.ui.ubicaciones.SelectoresUbicacion
+import com.agencia.atenas.ui.theme.*
 
-/**
- * Formulario y listado de organizaciones o contactos. esContacto decide cuál de los dos
- * se muestra. Se reutiliza el diseño; las rutas de navegación siguen siendo diferentes.
- */
-
-// CAMBIO: dos destinos funcionales reutilizan presentación para mantener el proyecto sencillo.
+/** Dos catálogos reutilizan la presentación. La búsqueda solo filtra lo ya consultado.
+* El formulario mantiene el mismo ViewModel al volver al listado, sin perder el borrador.
+*/
 @Composable
-fun CatalogoScreen(esContacto: Boolean,
-    onVolver: () -> Unit,
-    onHistorial: (Int) -> Unit = {},
-    viewModel: CatalogoViewModel = viewModel()) {
-    // La consulta entrega un StateFlow. collectAsStateWithLifecycle lo convierte en estado observable
-    // para Compose y recoge sus valores mientras el ciclo de vida está activo. Así un cambio en Room
-    // puede actualizar la pantalla sin consultar manualmente después de cada guardado.
-    val estadoFormulario by viewModel.uiState.collectAsStateWithLifecycle()
+fun CatalogoScreen(esContacto: Boolean, onVolver: () -> Unit,
+onHistorial: (Int) -> Unit = {}, viewModel: CatalogoViewModel = viewModel()) {
+    val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val organizaciones by viewModel.organizaciones.collectAsStateWithLifecycle()
     val contactos by viewModel.contactos.collectAsStateWithLifecycle()
-    Pagina(if (esContacto) "Contactos" else "Organizaciones",
-        onVolver) {
-        Text("Usa únicamente información ficticia. * Obligatorio.")
-        Campo("Nombre *",
-            estadoFormulario.nombre,
-            estadoFormulario.errores["nombre"],
-            !estadoFormulario.guardando) {
-            viewModel.cambiar("nombre",
-                it)
+    var formulario by rememberSaveable(esContacto) { mutableStateOf(false) }
+    var busqueda by rememberSaveable(esContacto) { mutableStateOf("") }
+    // Solo cerrar después de la confirmación de Room; un error conserva el formulario.
+    LaunchedEffect(estado.mensaje) {
+        if (!estado.esError && estado.mensaje == "Registro guardado correctamente") formulario = false
+    }
+    BackHandler(enabled = formulario && !estado.guardando) { formulario = false }
+    val titulo = if (formulario) {
+        if (esContacto) "Nuevo contacto" else "Nueva organización"
+    } else if (esContacto) "Contactos" else "Organizaciones"
+    PaginaMarca(titulo, onVolver = { if (formulario) formulario = false else onVolver() },
+    accion = if (formulario) ({
+        Button(onClick = { viewModel.guardar(esContacto) }, colors = BotonGeneral.relleno(),
+        enabled = !estado.guardando, modifier = Modifier.fillMaxWidth()) {
+            Text(if (estado.guardando) "Guardando…" else if (esContacto) "Guardar contacto" else "Guardar organización")
         }
-        if (esContacto) {
-            Selector("Organización *",
-                organizaciones.firstOrNull {
-                    it.id == estadoFormulario.organizacionId
+    }) else null) {
+        if (formulario) {
+            Text("Usa únicamente información ficticia. * Obligatorio.")
+            TarjetaSeccion(if (esContacto) "Identificación" else "Datos generales") {
+                Campo("Nombre *", estado.nombre, estado.errores["nombre"], !estado.guardando) { viewModel.cambiar("nombre", it) }
+                if (esContacto) {
+                    Selector("Organización *", organizaciones.firstOrNull { it.id == estado.organizacionId }?.nombre ?: "Seleccionar",
+                    organizaciones.map { "${it.id}: ${it.nombre}" }, !estado.guardando) { viewModel.cambiar("organizacion", it.substringBefore(':')) }
+                    estado.errores["organizacion"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    Campo("Cargo", estado.cargo, estado.errores["cargo"], !estado.guardando) { viewModel.cambiar("cargo", it) }
+                    Campo("Área", estado.area, estado.errores["area"], !estado.guardando) { viewModel.cambiar("area", it) }
+                } else {
+                    Campo("Tipo", estado.tipo, estado.errores["tipo"], !estado.guardando) { viewModel.cambiar("tipo", it) }
+                    Campo("Rubro", estado.rubro, estado.errores["rubro"], !estado.guardando) { viewModel.cambiar("rubro", it) }
                 }
-                ?.nombre ?: "Seleccionar",
-                organizaciones.map {
-                    "${it.id}: ${it.nombre}"
-                },
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("organizacion",
-                    it.substringBefore(':'))
             }
-            estadoFormulario.errores["organizacion"]?.let {
-                Text(it,
-                    color = MaterialTheme.colorScheme.error)
+            if (esContacto) TarjetaSeccion("Datos de contacto") {
+                Campo("Correo ficticio", estado.correo, estado.errores["correo"], !estado.guardando) { viewModel.cambiar("correo", it) }
+                Campo("Teléfono ficticio", estado.telefono, estado.errores["telefono"], !estado.guardando) { viewModel.cambiar("telefono", it) }
+                Campo("Medio preferente", estado.medio, estado.errores["medio"], !estado.guardando) { viewModel.cambiar("medio", it) }
+            } else {
+                TarjetaSeccion("Ubicación y presencia") {
+                    val ubicaciones by viewModel.ubicaciones.estado.collectAsStateWithLifecycle()
+                    SelectoresUbicacion(ubicaciones, estado.region, estado.comuna,
+                        estado.errores["region"], estado.errores["comuna"], enabled = !estado.guardando,
+                        onRegion = { viewModel.cambiar("region", it) },
+                        onComuna = { viewModel.cambiar("comuna", it) },
+                        onReintentar = viewModel.ubicaciones::reintentar)
+                    Campo("Sitio web ficticio https://", estado.sitioWeb, estado.errores["sitioWeb"], !estado.guardando) { viewModel.cambiar("sitioWeb", it) }
+                }
+                TarjetaSeccion("Información adicional") {
+                    Campo("Público asociado", estado.publicoAsociado, estado.errores["publicoAsociado"], !estado.guardando) { viewModel.cambiar("publicoAsociado", it) }
+                    Campo("Observaciones", estado.observaciones, estado.errores["observaciones"], !estado.guardando) { viewModel.cambiar("observaciones", it) }
+                }
             }
-            Campo("Cargo",
-                estadoFormulario.cargo,
-                estadoFormulario.errores["cargo"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("cargo",
-                    it)
-            }
-            Campo("Área",
-                estadoFormulario.area,
-                estadoFormulario.errores["area"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("area",
-                    it)
-            }
-            Campo("Correo ficticio",
-                estadoFormulario.correo,
-                estadoFormulario.errores["correo"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("correo",
-                    it)
-            }
-            Campo("Teléfono ficticio",
-                estadoFormulario.telefono,
-                estadoFormulario.errores["telefono"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("telefono",
-                    it)
-            }
-            Campo("Medio preferente",
-                estadoFormulario.medio,
-                estadoFormulario.errores["medio"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("medio",
-                    it)
-            }
+            TextButton(onClick = { formulario = false }, enabled = !estado.guardando, colors = BotonTexto.soloTexto()) { Text("Volver al listado") }
         } else {
-            Campo("Tipo",
-                estadoFormulario.tipo,
-                estadoFormulario.errores["tipo"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("tipo",
-                    it)
+            OutlinedTextField(value = busqueda, onValueChange = { busqueda = it }, singleLine = true,
+            label = { Text(if (esContacto) "Buscar contacto" else "Buscar organización") }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = { formulario = true }, colors = BotonGeneral.relleno(), modifier = Modifier.fillMaxWidth()) {
+                Text(if (esContacto) "+ Nuevo contacto" else "+ Nueva organización")
             }
-            Campo("Rubro",
-                estadoFormulario.rubro,
-                estadoFormulario.errores["rubro"],
-                !estadoFormulario.guardando) {
-                viewModel.cambiar("rubro",
-                    it)
-            }
-            // Estos campos pertenecen a la organización, no se duplican en cada evento.
-            Campo(
-                etiqueta = "Comuna",
-                valor = estadoFormulario.comuna,
-                error = estadoFormulario.errores["comuna"],
-                enabled = !estadoFormulario.guardando
-            ) { viewModel.cambiar("comuna", it) }
-            Campo(
-                etiqueta = "Región",
-                valor = estadoFormulario.region,
-                error = estadoFormulario.errores["region"],
-                enabled = !estadoFormulario.guardando
-            ) { viewModel.cambiar("region", it) }
-            Campo(
-                etiqueta = "Sitio web ficticio https://",
-                valor = estadoFormulario.sitioWeb,
-                error = estadoFormulario.errores["sitioWeb"],
-                enabled = !estadoFormulario.guardando
-            ) { viewModel.cambiar("sitioWeb", it) }
-            Campo(
-                etiqueta = "Público asociado",
-                valor = estadoFormulario.publicoAsociado,
-                error = estadoFormulario.errores["publicoAsociado"],
-                enabled = !estadoFormulario.guardando
-            ) { viewModel.cambiar("publicoAsociado", it) }
-            Campo(
-                etiqueta = "Observaciones",
-                valor = estadoFormulario.observaciones,
-                error = estadoFormulario.errores["observaciones"],
-                enabled = !estadoFormulario.guardando
-            ) { viewModel.cambiar("observaciones", it) }
-        }
-        Button(colors = BotonGeneral.relleno(), onClick = {
-                viewModel.guardar(esContacto)
-            },
-            enabled = !estadoFormulario.guardando) {
-            Text(if (estadoFormulario.guardando) "Guardando…" else "Guardar")
-        }
-        MensajeOperacion(estadoFormulario.mensaje, estadoFormulario.esError)
-        Text("Registros guardados",
-            style = MaterialTheme.typography.titleMedium)
-        if (esContacto) {
-            if (contactos.isEmpty()) Text("No hay contactos registrados")
-            contactos.forEach { c ->
-                Card {
-                    // Resolver por ID evita confundir organizaciones con nombres repetidos.
-                    val organizacion = organizaciones.firstOrNull { it.id == c.organizacionId }
-                    Text(
-                        modifier = Modifier.padding(12.dp),
-                        text = "${c.nombre} · ${organizacion?.nombre.orEmpty()}\n" +
-                            "Cargo: ${c.cargo} · Área: ${c.area}\n" +
-                            "Correo: ${c.correo}\nTeléfono: ${c.telefono}\nMedio: ${c.medio}"
-                    )
-                    TextButton(colors = BotonTexto.soloTexto(), onClick = { onHistorial(c.id) }) { Text("Ver historial de contacto") }
+            if (esContacto) {
+                val visibles = contactos.filter { c ->
+                    val org = organizaciones.firstOrNull { it.id == c.organizacionId }?.nombre.orEmpty()
+                    "$org ${c.nombre} ${c.cargo} ${c.correo}".contains(busqueda.trim(), ignoreCase = true)
                 }
-            }
-        } else {
-            if (organizaciones.isEmpty()) Text("No hay organizaciones registradas")
-            organizaciones.forEach { o -> Card {
-                    Text(modifier = Modifier.padding(12.dp), text = "${o.nombre}\nTipo: ${o.tipo} · Rubro: ${o.rubro}\n" +
-                        "Comuna: ${o.comuna} · Región: ${o.region}\nSitio: ${o.sitioWeb}\n" +
-                        "Público: ${o.publicoAsociado}\nObservaciones: ${o.observaciones}")
-                    TextButton(colors = BotonTexto.soloTexto(), onClick = { onHistorial(o.id) }) { Text("Ver eventos e historial") }
+                Text("${visibles.size} contactos", style = MaterialTheme.typography.titleMedium)
+                if (visibles.isEmpty()) Text("No hay contactos que mostrar")
+                visibles.forEach { c ->
+                    TarjetaSeccion(c.nombre) {
+                        Text(organizaciones.firstOrNull { it.id == c.organizacionId }?.nombre.orEmpty())
+                        Text("Cargo: ${c.cargo} · Área: ${c.area}")
+                        Text("Correo: ${c.correo}")
+                        Text("Teléfono: ${c.telefono} · Medio: ${c.medio}")
+                        OutlinedButton(onClick = { onHistorial(c.id) }, colors = BotonContorno.contorno(), modifier = Modifier.fillMaxWidth()) { Text("Ver historial") }
+                    }
+                }
+            } else {
+                val visibles = organizaciones.filter { "${it.nombre} ${it.tipo} ${it.rubro} ${it.comuna}".contains(busqueda.trim(), ignoreCase = true) }
+                Text("${visibles.size} organizaciones", style = MaterialTheme.typography.titleMedium)
+                if (visibles.isEmpty()) Text("No hay organizaciones que mostrar")
+                visibles.forEach { o ->
+                    TarjetaSeccion(o.nombre) {
+                        Text("${o.tipo} · ${o.rubro}")
+                        Text("${o.comuna} · ${o.region}")
+                        Text("Sitio web: ${o.sitioWeb}")
+                        Text("Público: ${o.publicoAsociado}")
+                        Text("Observaciones: ${o.observaciones}")
+                        OutlinedButton(onClick = { onHistorial(o.id) }, colors = BotonContorno.contorno(), modifier = Modifier.fillMaxWidth()) { Text("Ver eventos e historial") }
+                    }
                 }
             }
         }
+        MensajeOperacion(estado.mensaje, estado.esError)
     }
 }

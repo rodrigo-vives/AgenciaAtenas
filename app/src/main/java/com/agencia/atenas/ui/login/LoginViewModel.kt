@@ -4,7 +4,6 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.agencia.atenas.data.base.AppDatabase
 import com.agencia.atenas.data.usuarios.UsuarioRepository
 import com.agencia.atenas.utils.SesionActual
 import kotlinx.coroutines.CancellationException
@@ -14,11 +13,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * CAMBIO: el formulario conserva sus campos, pero la identidad sale de Room.
+ * CAMBIO: el formulario conserva sus campos, pero el backend valida las credenciales.
  * AndroidViewModel proporciona Application para obtener la base como en las clases.
  */
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = UsuarioRepository(AppDatabase.obtenerBaseDeDatos(application))
+    private val repository = UsuarioRepository()
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -42,16 +41,17 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(errorUsuario = errorUsuario, errorPassword = errorPassword) }
         if (errorUsuario || errorPassword) return
 
-        // Room es suspendido: no se bloquea la interfaz esperando la consulta.
+        // La solicitud se ejecuta sin bloquear la interfaz.
         _uiState.update { it.copy(cargando = true, mensajeError = "") }
         viewModelScope.launch {
             try {
-                val cuenta = repository.autenticar(estado.usuario, estado.password)
+                val cuenta = repository.autenticarEnBackend(estado.usuario, estado.password)
                 if (cuenta == null) {
                     _uiState.update { it.copy(cargando = false, mensajeError = "Usuario o contraseña incorrectos") }
                 } else {
                     // Se guarda identidad/rol, nunca passwordHash ni contraseña, en la sesión.
-                    SesionActual.iniciar(cuenta)
+                    SesionActual.iniciar(cuenta, okhttp3.Credentials.basic(estado.usuario.trim(), estado.password, Charsets.UTF_8))
+                    com.agencia.atenas.data.red.DatosRemotos.iniciar()
                     _uiState.value = LoginUiState()
                     onLoginExitoso()
                 }
@@ -60,8 +60,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 // Logcat conserva la causa técnica para depurar; no se registran los campos
                 // de usuario/contraseña. En pantalla se mantiene un mensaje breve y comprensible.
-                Log.e("LoginViewModel", "No se pudo consultar la base local de usuarios", e)
-                _uiState.update { it.copy(cargando = false, mensajeError = "No se pudo abrir la base de usuarios") }
+                Log.e("LoginViewModel", "Falló el inicio de sesión en el backend", e)
+                _uiState.update { it.copy(cargando = false, mensajeError = "No se pudo iniciar sesión. Comprueba que el backend esté encendido.") }
             }
         }
     }

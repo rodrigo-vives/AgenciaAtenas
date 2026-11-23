@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ListaUiState.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.oportunidades.lista</a> &gt; <span class="el_source">ListaUiState.kt</span></div><h1>ListaUiState.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.oportunidades.lista
+
+import com.agencia.atenas.data.oportunidades.OportunidadDetalle
+import com.agencia.atenas.utils.validacion.Fechas
+
+/**
+ * Instantánea del listado: datos recibidos de Room y filtros elegidos por el usuario.
+ * La lista visible se calcula a partir de ESTA instantánea, no leyendo otro estado
+ * desde el ViewModel mientras Compose dibuja una parte diferente de la pantalla.
+ */
+<span class="fc" id="L11">data class ListaUiState(</span>
+<span class="fc" id="L12">    val gestiones: List&lt;OportunidadDetalle&gt; = emptyList(),</span>
+<span class="fc" id="L13">    val textoBusqueda: String = &quot;&quot;,</span>
+<span class="pc" id="L14">    val filtroEstado: String = &quot;&quot;,</span>
+<span class="pc" id="L15">    val filtroPrioridad: String = &quot;&quot;,</span>
+<span class="pc" id="L16">    val filtroTipo: String = &quot;&quot;,</span>
+<span class="pc" id="L17">    val filtroUbicacion: String = &quot;&quot;,</span>
+<span class="fc" id="L18">    val filtroOrganizacionId: Int? = null,</span>
+<span class="fc" id="L19">    val filtroResponsableId: Int? = null,</span>
+<span class="pc" id="L20">    val fechaDesde: String = &quot;&quot;,</span>
+<span class="pc" id="L21">    val fechaHasta: String = &quot;&quot;,</span>
+<span class="fc" id="L22">    val cargando: Boolean = false,</span>
+<span class="pc" id="L23">    val mensajeError: String = &quot;&quot;</span>
+<span class="fc" id="L24">) {</span>
+    // El usuario escribe DD/MM/AAAA. Solo después de validar convertimos a ISO,
+    // donde comparar texto equivale a comparar fechas. El rango incluye sus extremos.
+    val erroresFechas: Map&lt;String, String&gt;
+        get() {
+<span class="fc" id="L29">            val errores = mutableMapOf&lt;String, String&gt;()</span>
+<span class="fc" id="L30">            val desde = Fechas.aIso(fechaDesde)</span>
+<span class="fc" id="L31">            val hasta = Fechas.aIso(fechaHasta)</span>
+<span class="fc bfc" id="L32" title="All 6 branches covered.">            if (fechaDesde.isNotBlank() &amp;&amp; desde == null) errores[&quot;desde&quot;] = &quot;Usa una fecha real DD/MM/AAAA&quot;</span>
+<span class="pc bpc" id="L33" title="1 of 6 branches missed.">            if (fechaHasta.isNotBlank() &amp;&amp; hasta == null) errores[&quot;hasta&quot;] = &quot;Usa una fecha real DD/MM/AAAA&quot;</span>
+<span class="fc bfc" id="L34" title="All 6 branches covered.">            if (desde != null &amp;&amp; hasta != null &amp;&amp; hasta &lt; desde) errores[&quot;hasta&quot;] = &quot;No puede ser anterior a Desde&quot;</span>
+<span class="fc" id="L35">            return errores</span>
+        }
+
+    val cantidadFiltros: Int
+<span class="pc bpc" id="L39" title="2 of 4 branches missed.">        get() = listOf(filtroEstado.isNotBlank(), filtroPrioridad.isNotBlank(),</span>
+<span class="pc bpc" id="L40" title="3 of 6 branches missed.">            filtroTipo.isNotBlank(), filtroUbicacion.isNotBlank(), filtroOrganizacionId != null,</span>
+<span class="pc bpc" id="L41" title="3 of 6 branches missed.">            filtroResponsableId != null, fechaDesde.isNotBlank(), fechaHasta.isNotBlank()).count { it }</span>
+
+    // Se aplican TODOS los criterios con AND sobre la lista ya autorizada por Repository.
+    // Un filtro nunca amplía permisos ni obtiene oportunidades ajenas desde Room.
+    val gestionesFiltradas: List&lt;OportunidadDetalle&gt;
+        get() {
+<span class="fc bfc" id="L47" title="All 4 branches covered.">            if (erroresFechas.isNotEmpty()) return emptyList()</span>
+<span class="fc" id="L48">            val desde = Fechas.aIso(fechaDesde)</span>
+<span class="fc" id="L49">            val hasta = Fechas.aIso(fechaHasta)</span>
+<span class="fc" id="L50">            return gestiones.filter { gestion -&gt;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                val fechaValida = Fechas.aIso(Fechas.visible(gestion.fechaInicio)) == gestion.fechaInicio &amp;&amp;</span>
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">                    gestion.fechaInicio.isNotBlank()</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                val coincideNombre = textoBusqueda.isBlank() ||</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                    gestion.nombreOportunidad.contains(textoBusqueda.trim(), ignoreCase = true)</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">                val coincideEstado = filtroEstado.isBlank() || gestion.estado.name == filtroEstado</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">                val coincidePrioridad = filtroPrioridad.isBlank() || gestion.prioridad == filtroPrioridad</span>
+<span class="pc bpc" id="L57" title="1 of 4 branches missed.">                val coincideTipo = filtroTipo.isBlank() || gestion.tipoOportunidad == filtroTipo</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                val coincideUbicacion = filtroUbicacion.isBlank() ||</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                    listOf(gestion.comuna, gestion.region, gestion.ubicacionGeneral).any {</span>
+<span class="fc" id="L60">                        it.contains(filtroUbicacion.trim(), ignoreCase = true)</span>
+                    }
+                // IDs distinguen organizaciones o usuarios aunque sus nombres se repitan.
+<span class="fc bfc" id="L63" title="All 4 branches covered.">                val coincideOrganizacion = filtroOrganizacionId == null || gestion.organizacionId == filtroOrganizacionId</span>
+<span class="pc bpc" id="L64" title="1 of 6 branches missed.">                val coincideResponsable = filtroResponsableId == null || gestion.responsableId == filtroResponsableId</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">                val coincideFecha = (desde == null &amp;&amp; hasta == null) ||</span>
+<span class="pc bpc" id="L66" title="1 of 6 branches missed.">                    (fechaValida &amp;&amp; (desde == null || gestion.fechaInicio &gt;= desde) &amp;&amp;</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">                        (hasta == null || gestion.fechaInicio &lt;= hasta))</span>
+<span class="pc bpc" id="L68" title="1 of 8 branches missed.">                coincideNombre &amp;&amp; coincideEstado &amp;&amp; coincidePrioridad &amp;&amp; coincideTipo &amp;&amp;</span>
+<span class="fc bfc" id="L69" title="All 8 branches covered.">                    coincideUbicacion &amp;&amp; coincideOrganizacion &amp;&amp; coincideResponsable &amp;&amp; coincideFecha</span>
+            }
+        }
+
+    // Se conservan los datos recibidos, la carga y cualquier error de lectura.
+    // Limpiar también quita la búsqueda: no deja un criterio escondido activo.
+<span class="fc" id="L75">    fun sinFiltros() = copy(textoBusqueda = &quot;&quot;, filtroEstado = &quot;&quot;, filtroPrioridad = &quot;&quot;,</span>
+<span class="fc" id="L76">        filtroTipo = &quot;&quot;, filtroUbicacion = &quot;&quot;, filtroOrganizacionId = null,</span>
+<span class="fc" id="L77">        filtroResponsableId = null, fechaDesde = &quot;&quot;, fechaHasta = &quot;&quot;)</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

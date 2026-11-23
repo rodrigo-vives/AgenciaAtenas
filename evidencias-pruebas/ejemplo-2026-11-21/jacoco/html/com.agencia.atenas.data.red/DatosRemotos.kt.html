@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatosRemotos.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.red</a> &gt; <span class="el_source">DatosRemotos.kt</span></div><h1>DatosRemotos.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.red
+
+import com.agencia.atenas.data.catalogos.*
+import com.agencia.atenas.data.oportunidades.*
+import com.agencia.atenas.data.usuarios.*
+import com.agencia.atenas.utils.SesionActual
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import com.google.gson.JsonObject
+
+/** Copia temporal en memoria, nunca en Room. La fuente de verdad es SQL en el backend. */
+<span class="fc" id="L16">data class ResumenRemoto(</span>
+<span class="fc" id="L17">    val usuarios: List&lt;UsuarioEntity&gt; = emptyList(),</span>
+<span class="fc" id="L18">    val organizaciones: List&lt;OrganizacionEntity&gt; = emptyList(),</span>
+<span class="fc" id="L19">    val contactos: List&lt;ContactoEntity&gt; = emptyList(),</span>
+<span class="fc" id="L20">    val oportunidades: List&lt;OportunidadDetalle&gt; = emptyList(),</span>
+<span class="fc" id="L21">    val gestiones: Map&lt;Int, List&lt;JsonObject&gt;&gt; = emptyMap()</span>
+<span class="fc" id="L22">)</span>
+
+object DatosRemotos {
+<span class="fc" id="L25">    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)</span>
+<span class="fc" id="L26">    private val mutex = Mutex()</span>
+<span class="fc" id="L27">    private val _datos = MutableStateFlow(ResumenRemoto())</span>
+<span class="fc" id="L28">    val datos = _datos.asStateFlow()</span>
+<span class="fc" id="L29">    private val _error = MutableStateFlow(&quot;&quot;)</span>
+<span class="fc" id="L30">    val error = _error.asStateFlow()</span>
+    private var consulta: Job? = null
+
+    fun iniciar() {
+<span class="nc" id="L34">        detener()</span>
+        // Refresco compartido: no se crean peticiones periódicas por cada pantalla.
+<span class="nc" id="L36">        consulta = scope.launch {</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">            while (isActive) {</span>
+<span class="nc" id="L38">                refrescarSinInterrumpirGuardado()</span>
+<span class="nc" id="L39">                delay(15_000)</span>
+            }
+<span class="nc" id="L41">        }</span>
+<span class="nc" id="L42">    }</span>
+
+    fun detener() {
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        consulta?.cancel()</span>
+<span class="fc" id="L46">        consulta = null</span>
+<span class="fc" id="L47">        _datos.value = ResumenRemoto()</span>
+<span class="fc" id="L48">        _error.value = &quot;&quot;</span>
+<span class="fc" id="L49">    }</span>
+
+<span class="nc" id="L51">    fun reintentar() { scope.launch { refrescarSinInterrumpirGuardado() } }</span>
+
+<span class="fc" id="L53">    suspend fun actualizar(): ResumenRemoto = mutex.withLock {</span>
+<span class="fc" id="L54">        val version = SesionActual.version</span>
+<span class="fc" id="L55">        try {</span>
+<span class="fc" id="L56">            val perfil = ClienteAtenas.autenticarConSesion()</span>
+<span class="fc" id="L57">            val esSupervisor = perfil.rol == Roles.SUPERVISOR</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            val resumen = coroutineScope {</span>
+<span class="fc" id="L59">                val org = async { ClienteAtenas.solicitar { api, auth -&gt; api.organizaciones(auth) }.map { it.organizacion() } }</span>
+<span class="fc" id="L60">                val contactos = async { ClienteAtenas.solicitar { api, auth -&gt; api.contactos(auth) }.map { it.contacto() } }</span>
+<span class="fc" id="L61">                val ops = async { ClienteAtenas.solicitar { api, auth -&gt; api.oportunidades(auth) } }</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                val cuentas = if (esSupervisor) ClienteAtenas.solicitar { api, auth -&gt; api.usuarios(auth) }.map { it.entidad() } else listOf(perfil.entidad())</span>
+<span class="fc" id="L63">                val filas = ops.await()</span>
+                // Límite para no abrir una conexión por cada oportunidad al mismo tiempo.
+<span class="fc" id="L65">                val limite = Semaphore(4)</span>
+<span class="fc" id="L66">                val gestiones = filas.map { fila -&gt; async {</span>
+<span class="fc" id="L67">                    val id = fila.id(&quot;id_oportunidad&quot;)</span>
+<span class="fc" id="L68">                    id to limite.withPermit { ClienteAtenas.solicitar { api, auth -&gt; api.seguimientos(auth, id) } }</span>
+<span class="fc" id="L69">                } }.awaitAll().toMap()</span>
+<span class="fc" id="L70">                ResumenRemoto(cuentas, org.await(), contactos.await(),</span>
+<span class="fc" id="L71">                    filas.map { it.detalle(cuentas, org.await(), contactos.await()) }.sortedBy { it.fechaInicio }, gestiones)</span>
+            }
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">            check(version == SesionActual.version) { &quot;La sesión cambió&quot; }</span>
+<span class="fc" id="L74">            SesionActual.actualizarPerfil(perfil.entidad())</span>
+<span class="fc" id="L75">            _datos.value = resumen</span>
+<span class="fc" id="L76">            _error.value = &quot;&quot;</span>
+<span class="fc" id="L77">            resumen</span>
+<span class="nc" id="L78">        } catch (e: CancellationException) { throw e }</span>
+<span class="fc" id="L79">        catch (e: Exception) {</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (version == SesionActual.version) {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">                if (e is SesionBackendNoValida) _datos.value = ResumenRemoto()</span>
+<span class="fc" id="L82">                _error.value = mensajeConexion(e)</span>
+            }
+<span class="fc" id="L84">            throw e</span>
+<span class="fc" id="L85">        }</span>
+<span class="fc" id="L86">    }</span>
+
+    // Un POST ya confirmado no se vuelve a marcar como fallido si solo falla la recarga:
+    // evita que el usuario repita el guardado y cree duplicados por un corte de red.
+    suspend fun refrescarSinInterrumpirGuardado() {
+<span class="fc" id="L91">        try { actualizar() }</span>
+<span class="nc" id="L92">        catch (e: CancellationException) { throw e }</span>
+<span class="fc" id="L93">        catch (_: Exception) { /* El aviso queda publicado en error para todas las pantallas. */ }</span>
+<span class="fc" id="L94">    }</span>
+}
+
+<span class="fc" id="L97">fun mensajeConexion(e: Exception): String = when (e) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">    is java.io.IOException -&gt; &quot;No se pudo conectar al backend. Comprueba la conexión y pulsa Reintentar.&quot;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">    else -&gt; e.message ?: &quot;No se pudo actualizar la información del servidor&quot;</span>
+<span class="fc" id="L100">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

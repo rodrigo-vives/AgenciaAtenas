@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvidenciaViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.ui.evidencias</a> &gt; <span class="el_source">EvidenciaViewModel.kt</span></div><h1>EvidenciaViewModel.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.ui.evidencias
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.agencia.atenas.data.evidencias.EvidenciaRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+
+
+/**
+ * La pantalla abre la cámara; este ViewModel coordina archivos y estado observable.
+ * SavedStateHandle conserva la ruta pendiente al rotar o si Android recrea el proceso
+ * mientras está abierta la cámara. El callback puede así encontrar el archivo original.
+ */
+<span class="fc" id="L21">class EvidenciaViewModel(application: Application, private val guardado: SavedStateHandle) : AndroidViewModel(application) {</span>
+<span class="fc" id="L22">    private val repository = EvidenciaRepository(application)</span>
+<span class="fc" id="L23">    private val _estado = MutableStateFlow(EvidenciaUiState())</span>
+<span class="fc" id="L24">    val estado = _estado.asStateFlow()</span>
+
+    // Releer al volver al detalle recupera archivos guardados en sesiones anteriores.
+<span class="fc" id="L27">    fun cargar(id: Int) = ejecutar {</span>
+<span class="fc" id="L28">        _estado.update { it.copy(fotos = repository.listar(id)) }</span>
+<span class="fc" id="L29">    }</span>
+
+<span class="fc" id="L31">    fun preparar(id: Int, abrirCamara: (String) -&gt; Unit) = ejecutar {</span>
+        // No se inicia una segunda captura si la primera todavía espera respuesta.
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        check(guardado.get&lt;String&gt;(&quot;rutaCaptura&quot;) == null) { &quot;Ya hay una captura pendiente&quot; }</span>
+<span class="fc" id="L34">        val ruta = repository.preparar(id)</span>
+<span class="fc" id="L35">        guardado[&quot;rutaCaptura&quot;] = ruta</span>
+<span class="fc" id="L36">        guardado[&quot;oportunidadCaptura&quot;] = id</span>
+<span class="fc" id="L37">        abrirCamara(ruta)</span>
+<span class="fc" id="L38">    }</span>
+
+<span class="fc" id="L40">    fun terminar(capturada: Boolean, mensajeError: String? = null) = ejecutar {</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        val ruta = guardado.get&lt;String&gt;(&quot;rutaCaptura&quot;) ?: return@ejecutar</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        val id = guardado.get&lt;Int&gt;(&quot;oportunidadCaptura&quot;) ?: return@ejecutar</span>
+<span class="fc" id="L43">        try {</span>
+<span class="fc" id="L44">            repository.finalizar(id, ruta, capturada)</span>
+<span class="fc" id="L45">            _estado.update { it.copy(fotos = repository.listar(id),</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">                esError = mensajeError != null,</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">                mensaje = mensajeError ?: if (capturada) &quot;Fotografía guardada&quot; else &quot;Captura cancelada; no se añadió una foto&quot;) }</span>
+        } finally {
+<span class="fc" id="L49">            guardado.remove&lt;String&gt;(&quot;rutaCaptura&quot;)</span>
+<span class="fc" id="L50">            guardado.remove&lt;Int&gt;(&quot;oportunidadCaptura&quot;)</span>
+        }
+<span class="fc" id="L52">    }</span>
+
+    // Los errores se publican en la pantalla. CancellationException se propaga porque
+    // cancelar una corrutina al abandonar el destino no representa un error del usuario.
+    private fun ejecutar(operacion: suspend () -&gt; Unit) {
+<span class="fc" id="L57">        viewModelScope.launch {</span>
+<span class="fc" id="L58">            _estado.update { it.copy(ocupado = true) }</span>
+<span class="fc" id="L59">            try {</span>
+<span class="fc" id="L60">                operacion()</span>
+<span class="nc" id="L61">            } catch (e: CancellationException) {</span>
+<span class="nc" id="L62">                throw e</span>
+<span class="fc" id="L63">            } catch (e: Exception) {</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                _estado.update { it.copy(esError = true, mensaje = e.message ?: &quot;No se pudo procesar la fotografía&quot;) }</span>
+            } finally {
+                // Se libera el indicador tanto si hubo éxito como si se informó un error.
+<span class="fc" id="L67">                _estado.update { it.copy(ocupado = false) }</span>
+            }
+<span class="fc" id="L69">        }</span>
+<span class="fc" id="L70">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
