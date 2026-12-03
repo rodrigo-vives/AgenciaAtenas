@@ -20,22 +20,20 @@ import java.util.Locale
 @Composable
 fun PaginaMarca(titulo: String, onVolver: () -> Unit,
 accion: (@Composable () -> Unit)? = null,
+onPerfil: (() -> Unit)? = null,
+mostrarVolver: Boolean = true,
 contenido: @Composable ColumnScope.() -> Unit) {
     TemaMarca {
         Scaffold(topBar = {
-            Surface(color = FondoEncabezado, contentColor = TextoEncabezado) {
-                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    TextButton(onClick = onVolver, colors = BotonVolverEncabezado.soloTexto()) { Text("← Volver") }
-                    Text(titulo, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                }
-            }
+            CabeceraMarca(titulo, if (mostrarVolver) onVolver else null, onPerfil)
         }, bottomBar = {
             if (accion != null) Surface(shadowElevation = 4.dp) {
-                Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp)) { accion() }
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp)) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Medidas.boton) { accion() }
+                }
             }
         }) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).imePadding()
+            Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp), content = contenido)
         }
@@ -44,9 +42,10 @@ contenido: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun TarjetaSeccion(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth(), border = androidx.compose.foundation.BorderStroke(1.dp, BordeTarjeta),
+        colors = CardDefaults.outlinedCardColors(containerColor = FondoTarjeta)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (titulo.isNotBlank()) Text(titulo, style = MaterialTheme.typography.titleLarge)
+            if (titulo.isNotBlank()) Text(titulo, style = MaterialTheme.typography.titleMedium)
             contenido()
         }
     }
@@ -57,8 +56,7 @@ fun TarjetaSeccion(titulo: String, contenido: @Composable ColumnScope.() -> Unit
 fun CampoFecha(etiqueta: String, valor: String, error: String? = null,
 enabled: Boolean = true, onCambio: (String) -> Unit) {
     val context = LocalContext.current
-    Campo(etiqueta, valor, error, enabled, onCambio)
-    TextButton(colors = BotonTexto.soloTexto(), enabled = enabled, onClick = {
+    val abrirCalendario = {
         val calendario = Calendar.getInstance()
         Fechas.aIso(valor)?.split("-")?.let { partes ->
             calendario.set(partes[0].toInt(), partes[1].toInt() - 1, partes[2].toInt())
@@ -66,5 +64,12 @@ enabled: Boolean = true, onCambio: (String) -> Unit) {
         DatePickerDialog(context, { _, anio, mes, dia ->
             onCambio(String.format(Locale.ROOT, "%02d/%02d/%04d", dia, mes + 1, anio))
         }, calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH), calendario.get(Calendar.DAY_OF_MONTH)).show()
-    }) { Text("Elegir fecha en calendario") }
+    }
+    OutlinedTextField(value = valor, onValueChange = onCambio, label = { Text(etiqueta) },
+        isError = error != null, enabled = enabled, singleLine = true,
+        colors = coloresCampoMarca(), shape = MaterialTheme.shapes.medium,
+        trailingIcon = { IconButton(onClick = abrirCalendario, enabled = enabled) {
+            IconoMarca(com.agencia.atenas.R.drawable.ic_inicio_calendario, "Elegir fecha en calendario")
+        } }, supportingText = if (error != null) ({ Text(error) }) else null,
+        modifier = Modifier.fillMaxWidth())
 }

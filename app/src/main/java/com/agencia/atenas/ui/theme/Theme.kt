@@ -29,9 +29,25 @@ private val LightColorScheme = lightColorScheme(
 private val PaletaMarca = lightColorScheme(
     primary = ColorPrincipal,
     onPrimary = TextoBotonPrincipal,
+    primaryContainer = FondoDestacadoSuave,
+    onPrimaryContainer = TextoDestacadoSuave,
+    secondary = TextoSecundario,
+    secondaryContainer = FondoDestacadoSuave,
+    onSecondaryContainer = TextoPrincipal,
+    tertiary = TextoAvisoInicio,
+    tertiaryContainer = FondoAvisoInicio,
+    onTertiaryContainer = TextoAvisoInicio,
+    error = TextoError,
+    onError = TextoEncabezado,
+    errorContainer = FondoError,
+    onErrorContainer = TextoError,
     background = FondoPantalla,
     onBackground = TextoPrincipal,
     surface = FondoTarjeta,
+    surfaceContainer = FondoPantalla,
+    surfaceContainerLow = FondoTarjeta,
+    surfaceContainerHighest = FondoOportunidadNormal,
+    surfaceTint = ColorPrincipal,
     onSurface = TextoPrincipal,
     onSurfaceVariant = TextoSecundario,
     outline = BordeCampo,
@@ -43,27 +59,30 @@ private val PaletaMarca = lightColorScheme(
 // Ingreso y perfil comparten la paleta de marca.
 @Composable
 fun TemaMarca(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = PaletaMarca, typography = Typography, content = content)
+    MaterialTheme(colorScheme = PaletaMarca, typography = Typography, shapes = FormasAtenas, content = content)
 }
 
 // Material 3 conserva sus colores originales cuando el valor es Color.Unspecified.
 @Composable
 fun ColoresBoton.relleno(): ButtonColors =
-    ButtonDefaults.buttonColors(containerColor = fondo, contentColor = texto)
+    ButtonDefaults.buttonColors(containerColor = fondo, contentColor = texto,
+        disabledContainerColor = fondoDeshabilitado, disabledContentColor = textoDeshabilitado)
 
 @Composable
 fun ColoresBoton.soloTexto(): ButtonColors =
-    ButtonDefaults.textButtonColors(containerColor = fondo, contentColor = texto)
+    ButtonDefaults.textButtonColors(containerColor = fondo, contentColor = texto,
+        disabledContainerColor = fondoDeshabilitado, disabledContentColor = textoDeshabilitado)
 
 @Composable
 fun ColoresBoton.contorno(): ButtonColors =
-    ButtonDefaults.outlinedButtonColors(containerColor = fondo, contentColor = texto)
+    ButtonDefaults.outlinedButtonColors(containerColor = fondo, contentColor = texto,
+        disabledContainerColor = fondoDeshabilitado, disabledContentColor = textoDeshabilitado)
 
 @Composable
 fun AgenciaAtenasTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // En Android 12 o posterior se puede usar la paleta del dispositivo.
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -73,12 +92,13 @@ fun AgenciaAtenasTheme(
         }
 
         darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        else -> PaletaMarca
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = FormasAtenas,
         content = content
     )
 }

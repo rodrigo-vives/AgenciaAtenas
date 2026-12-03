@@ -15,7 +15,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agencia.atenas.utils.validacion.Fechas
 import com.agencia.atenas.ui.componentes.Campo
 import com.agencia.atenas.ui.componentes.MensajeOperacion
-import com.agencia.atenas.ui.componentes.Pagina
+import com.agencia.atenas.ui.componentes.PaginaMarca
+import com.agencia.atenas.ui.componentes.CampoFecha
 import com.agencia.atenas.ui.theme.*
 import java.util.Calendar
 import java.util.Locale
@@ -36,12 +37,17 @@ viewModel: DetalleViewModel = viewModel()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar(id, pendienteInicialId) }
 
     TemaMarca {
-        Pagina("Nueva gestión", onVolver) {
+        PaginaMarca("Nueva gestión", onVolver, accion = if (estado.item != null && seccion == 0) ({
+            Button(colors = BotonGeneral.relleno(), modifier = Modifier.fillMaxWidth().heightIn(min = Medidas.boton),
+                onClick = viewModel::registrar, enabled = !estado.ocupado) {
+                Text(if (estado.ocupado) "Guardando…" else if (estado.pendienteEnResolucionId != null) "Completar tarea y guardar" else "Guardar gestión")
+            }
+        }) else null) {
             if (estado.cargando) CircularProgressIndicator()
             estado.item?.let { oportunidad ->
                 Text(oportunidad.nombreOportunidad, style = MaterialTheme.typography.titleLarge)
                 val resolviendo = estado.pendienteEnResolucionId != null
-                TabRow(selectedTabIndex = seccion) {
+                PrimaryTabRow(selectedTabIndex = seccion, containerColor = FondoPantalla) {
                     listOf("Registrar", "Historial").forEachIndexed { indice, titulo ->
                         Tab(selected = seccion == indice, onClick = { seccion = indice }, text = { Text(titulo) })
                     }
@@ -74,28 +80,13 @@ viewModel: DetalleViewModel = viewModel()
                             if (estado.programarProxima) {
                                 Campo("Próxima acción *", estado.proximaAccion, estado.errores["proximaAccion"],
                                 !estado.ocupado) { viewModel.cambiar("proximaAccion", it) }
-                                Campo("Fecha * (DD/MM/AAAA)", estado.fechaProxima, estado.errores["fechaProxima"],
-                                !estado.ocupado) { viewModel.cambiar("fechaProxima", it) }
-                                OutlinedButton(colors = BotonContorno.contorno(), enabled = !estado.ocupado, onClick = {
-                                    // El calendario usa meses desde cero; el texto del formulario usa DD/MM/AAAA.
-                                    val calendario = Calendar.getInstance()
-                                    Fechas.aIso(estado.fechaProxima)?.let { iso ->
-                                        val partes = iso.split("-")
-                                        calendario.set(partes[0].toInt(), partes[1].toInt() - 1, partes[2].toInt())
-                                    }
-                                    DatePickerDialog(context, { _, anio, mes, dia ->
-                                        viewModel.cambiar("fechaProxima", String.format(Locale.ROOT, "%02d/%02d/%04d", dia, mes + 1, anio))
-                                    }, calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH), calendario.get(Calendar.DAY_OF_MONTH)).show()
-                                }) { Text("Elegir fecha en calendario") }
+                                CampoFecha("Fecha de la próxima acción *", estado.fechaProxima, estado.errores["fechaProxima"],
+                                    !estado.ocupado) { viewModel.cambiar("fechaProxima", it) }
                                 Text("La acción y la fecha son obligatorias solo al programar.")
                             } else {
                                 Text("Opcional. Puedes guardar sin agendar otra tarea.")
                             }
                         }
-                    }
-                    Button(colors = BotonGeneral.relleno(), modifier = Modifier.fillMaxWidth(),
-                    onClick = { viewModel.registrar() }, enabled = !estado.ocupado) {
-                        Text(if (estado.ocupado) "Guardando…" else if (resolviendo) "Completar tarea y guardar" else "Guardar gestión")
                     }
                     TextButton(colors = BotonTexto.soloTexto(), onClick = { viewModel.limpiarFormulario() }, enabled = !estado.ocupado) {
                         Text(if (resolviendo) "Cancelar resolución y limpiar" else "Limpiar formulario")

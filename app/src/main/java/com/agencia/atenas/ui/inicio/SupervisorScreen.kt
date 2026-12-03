@@ -36,18 +36,17 @@ viewModel: InicioViewModel = viewModel()) {
         if (!SesionActual.esSupervisor) Text("Acceso no autorizado")
         else {
             Text("Asigna responsables y revisa las oportunidades")
-            OutlinedTextField(value = busqueda, onValueChange = { busqueda = it }, singleLine = true,
-            label = { Text("Buscar oportunidad") }, modifier = Modifier.fillMaxWidth())
+            CampoBusqueda(busqueda, "Buscar oportunidad", { busqueda = it })
             if (estadoFormulario.cargando) CircularProgressIndicator()
             val visibles = estadoFormulario.oportunidades.filter { it.nombreOportunidad.contains(busqueda.trim(), true) }
-            if (visibles.isEmpty() && !estadoFormulario.cargando) Text("No hay oportunidades que mostrar")
+            if (visibles.isEmpty() && !estadoFormulario.cargando) EstadoVacioMarca("No hay oportunidades que mostrar", "Prueba otra búsqueda.")
             visibles.forEach { item ->
                 // La selección es un borrador local por oportunidad, no una escritura automática.
                 key(item.id) {
                     var seleccionado by rememberSaveable(item.id, item.responsableId) { mutableStateOf(0) }
                     TarjetaSeccion(item.nombreOportunidad) {
                         Text(item.nombreOrganizacion)
-                        Text(item.estado.etiqueta, color = MaterialTheme.colorScheme.primary)
+                        EtiquetaMarca(item.estado.etiqueta, FondoDestacadoSuave, TextoDestacadoSuave)
                         Text("Responsable actual: ${item.responsable}")
                         Selector("Asignar a", ejecutivos.firstOrNull { it.id == seleccionado }?.usuario ?: "Seleccionar ejecutivo",
                         ejecutivos.map { "${it.id}: ${it.usuario}" }, !estadoFormulario.ocupado) {

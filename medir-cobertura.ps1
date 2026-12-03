@@ -12,8 +12,21 @@ if ([string]::IsNullOrWhiteSpace($Jdk)) {
 if (-not (Test-Path -LiteralPath (Join-Path $Jdk 'bin/java.exe'))) {
     throw 'Indica el JDK de Android Studio con -Jdk o configura JAVA_HOME.'
 }
-$marca = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-$destino = Join-Path $proyecto ('evidencias-pruebas/ejecuciones/' + $marca)
+$empaquetador = Join-Path $Jdk 'bin/jar.exe'
+if (-not (Test-Path -LiteralPath $empaquetador)) {
+    throw 'El JDK debe incluir bin/jar.exe para empaquetar las evidencias.'
+}
+
+function Copiar-Informe([string]$Origen, [string]$DestinoInforme) {
+    if (-not (Test-Path -LiteralPath $Origen -PathType Container)) {
+        throw "No existe el informe: $Origen"
+    }
+    # Robocopy admite rutas largas en Windows PowerShell 5.1. No usa /MIR ni borra archivos.
+    & robocopy.exe $Origen $DestinoInforme /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "No se pudo copiar el informe: $Origen (código $LASTEXITCODE)" }
+}
+$marca = Get-Date -Format 'yyMMdd-HHmmss'
+$destino = Join-Path $proyecto ('pruebas/' + $marca)
 New-Item -ItemType Directory -Path $destino | Out-Null
 
 $javaAnterior = $env:JAVA_HOME
@@ -52,9 +65,9 @@ try {
     $porcentajeRamas = 100.0 * $ramasCubiertas / $ramasTotales
     if ($porcentajeRamas -lt 80) { throw "Cobertura de ramas insuficiente: $porcentajeRamas %" }
 
-    Copy-Item -LiteralPath $reporte -Destination (Join-Path $destino 'jacoco') -Recurse
-    Copy-Item -LiteralPath (Join-Path $proyecto 'app/build/reports/tests/testDebugUnitTest') -Destination (Join-Path $destino 'junit') -Recurse
-    Copy-Item -LiteralPath (Join-Path $proyecto 'app/build/test-results/testDebugUnitTest') -Destination (Join-Path $destino 'resultados-junit') -Recurse
+    Copiar-Informe $reporte (Join-Path $destino 'jacoco')
+    Copiar-Informe (Join-Path $proyecto 'app/build/reports/tests/testDebugUnitTest') (Join-Path $destino 'junit')
+    Copiar-Informe (Join-Path $proyecto 'app/build/test-results/testDebugUnitTest') (Join-Path $destino 'resultados-junit')
     $pruebas = 0
     Get-ChildItem -LiteralPath (Join-Path $destino 'resultados-junit') -Filter 'TEST-*.xml' | ForEach-Object {
         [xml]$resultado = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8
@@ -65,9 +78,15 @@ try {
         ramasCubiertas = $ramasCubiertas; ramasTotales = $ramasTotales;
         coberturaRamas = [math]::Round($porcentajeRamas, 2); minimo = 80;
         proyecto = $proyecto } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destino 'resumen.json') -Encoding UTF8
-    Compress-Archive -LiteralPath (Join-Path $destino 'jacoco'), (Join-Path $destino 'junit'), (Join-Path $destino 'resultados-junit'), (Join-Path $destino 'resumen.json'), (Join-Path $destino 'ejecucion.log') -DestinationPath (Join-Path $destino 'evidencia-cobertura.zip')
+    # jar crea un ZIP estándar y evita también el límite de rutas de Compress-Archive en PS 5.1.
+    Push-Location -LiteralPath $destino
+    try {
+        & $empaquetador --create --file evidencia-cobertura.zip --no-manifest jacoco junit resultados-junit resumen.json ejecucion.log
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el ZIP de evidencias.' }
+    } finally { Pop-Location }
     Write-Host ("Resultado: {0} pruebas; {1:N2} % de líneas cubiertas ({2}/{3})." -f $pruebas, $porcentaje, $cubiertas, $total)
     Write-Host ("Ramas: {0:N2} % ({1}/{2}). Mínimo del 80 % comprobado para líneas y ramas." -f $porcentajeRamas, $ramasCubiertas, $ramasTotales)
     Write-Host "Abre: $destino/jacoco/html/index.html"
     Write-Host "Entrega: $destino/evidencia-cobertura.zip"
 } finally { $env:JAVA_HOME = $javaAnterior }
+

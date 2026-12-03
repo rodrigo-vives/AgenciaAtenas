@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.data.evidencias.EvidenciaRepositoryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-22T01:22:07.347Z" hostname="DAROM" time="0.183">
-  <properties/>
-  <testcase name="repositorioRechazaCapturaVaciaYUnaRutaAjena" classname="com.agencia.atenas.data.evidencias.EvidenciaRepositoryTest" time="0.099"/>
-  <testcase name="repositorioConfirmaFotosYCancelaArchivosPendientes" classname="com.agencia.atenas.data.evidencias.EvidenciaRepositoryTest" time="0.084"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

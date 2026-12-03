@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.agencia.atenas.R
 import androidx.compose.ui.unit.dp
 import com.agencia.atenas.ui.theme.contorno
@@ -35,22 +37,7 @@ fun Pagina(
     mostrarVolver: Boolean = true,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding) // Respeta las barras del sistema.
-                .imePadding() // Evita que el teclado cubra el final del contenido.
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Inicio no tiene pantalla anterior: su acción es Cerrar sesión, no Volver.
-            if (mostrarVolver) TextButton(colors = BotonTexto.soloTexto(), onClick = onVolver) { Text("← Volver") }
-            Text(titulo, style = MaterialTheme.typography.headlineSmall)
-            contenido() // Inserta aquí lo que escribió la pantalla que utiliza Pagina.
-        }
-    }
+    PaginaMarca(titulo, onVolver, mostrarVolver = mostrarVolver, contenido = contenido)
 }
 
 // Un campo siempre muestra el valor recibido y comunica la edición mediante onCambio.
@@ -69,15 +56,13 @@ fun Campo(
         enabled = enabled,
         label = { Text(etiqueta) },
         isError = error != null,
+        colors = coloresCampoMarca(),
+        shape = MaterialTheme.shapes.medium,
         // El ícono y el mensaje acompañan al color: el error no depende de distinguir rojo.
         trailingIcon = if (error != null) {
             { Icon(painterResource(R.drawable.ic_error_formulario), contentDescription = "Campo con error") }
         } else null,
-        supportingText = {
-            if (error != null) {
-                Text(error)
-            }
-        },
+        supportingText = if (error != null) ({ Text(error) }) else null,
         modifier = Modifier.fillMaxWidth()
     )
 }
@@ -93,14 +78,17 @@ fun Selector(
 ) {
     var abierto by remember { mutableStateOf(false) }
 
-    Box {
-        OutlinedButton(
-            colors = BotonContorno.contorno(),
-            onClick = { abierto = true },
-            enabled = enabled && opciones.isNotEmpty()
-        ) {
-            Text("$etiqueta: $valor")
-        }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(value = valor, onValueChange = {}, readOnly = true,
+            label = { Text(etiqueta) }, singleLine = true, enabled = enabled,
+            colors = coloresCampoMarca(), shape = MaterialTheme.shapes.medium,
+            trailingIcon = { Text("⌄", style = MaterialTheme.typography.titleLarge) },
+            modifier = Modifier.fillMaxWidth())
+        // La superficie recibe el toque sin abrir teclado ni modificar la selección por su cuenta.
+        Surface(onClick = { abierto = true }, enabled = enabled && opciones.isNotEmpty(),
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            modifier = Modifier.matchParentSize().semantics { contentDescription = "$etiqueta: $valor" },
+            shape = MaterialTheme.shapes.medium) {}
         DropdownMenu(
             expanded = abierto,
             onDismissRequest = { abierto = false }

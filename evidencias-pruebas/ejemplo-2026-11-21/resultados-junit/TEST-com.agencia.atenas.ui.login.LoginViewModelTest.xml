@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.login.LoginViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-22T01:22:09.305Z" hostname="DAROM" time="0.187">
-  <properties/>
-  <testcase name="loginValidaCredencialesYConservaCamposSiFalla" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.072"/>
-  <testcase name="loginExitosoGuardaIdentidadYRetiraPasswordDelFormulario" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.115"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

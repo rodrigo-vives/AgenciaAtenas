@@ -28,7 +28,7 @@ onDetalle: (Int) -> Unit, viewModel: HistorialCatalogoViewModel = viewModel()) {
         Text(estado.nombre, style = MaterialTheme.typography.titleLarge)
         Text("Solo se muestra la información de oportunidades que puedes consultar.")
         if (estado.mensaje.isNotBlank()) MensajeOperacion(estado.mensaje, true)
-        TabRow(selectedTabIndex = seccion) {
+        PrimaryTabRow(selectedTabIndex = seccion, containerColor = FondoPantalla) {
             listOf("Oportunidades", "Gestiones").forEachIndexed { indice, titulo ->
                 Tab(selected = seccion == indice, onClick = { seccion = indice }, text = { Text(titulo) })
             }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.732Z" hostname="DAROM" time="0.003">
+  <properties/>
+  <testcase name="telefonoAceptaSoloCaracteresPermitidosYEntreOchoYQuinceDigitos" classname="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" time="0.001"/>
+  <testcase name="horarioCompruebaFormatoYOrdenSegunSiCruzaDeDia" classname="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" time="0.001"/>
+  <testcase name="cantidadesYContactoCompruebanValoresLimite" classname="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" time="0.0"/>
+  <testcase name="costosRechazanTextoNegativosEInfinitosPeroAceptanCeroYComa" classname="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" time="0.001"/>
+  <testcase name="rechazaNombreLargoPrioridadDesconocidaYTextoExcesivo" classname="com.agencia.atenas.utils.validacion.ValidarOportunidadLimitesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

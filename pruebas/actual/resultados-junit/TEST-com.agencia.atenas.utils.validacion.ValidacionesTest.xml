@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.agencia.atenas.utils.validacion.ValidacionesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.723Z" hostname="DAROM" time="0.006">
+  <properties/>
+  <testcase name="fechasRealesYFormatoVisible" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.001"/>
+  <testcase name="permiteDatosDesconocidosSinInventarlos" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.0"/>
+  <testcase name="horarioSinFechaFinalSeValidaComoMismoDia" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.001"/>
+  <testcase name="ejecutivoNoConfirmaNiDescarta" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.003"/>
+  <testcase name="rechazaRangosYNumerosInvalidos" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.0"/>
+  <testcase name="cruzarMedianocheRequiereUnaFechaPosterior" classname="com.agencia.atenas.utils.validacion.ValidacionesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

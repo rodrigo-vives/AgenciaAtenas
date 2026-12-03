@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.evidencias.EvidenciaViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-22T01:22:08.680Z" hostname="DAROM" time="0.528">
-  <properties/>
-  <testcase name="viewModelCoordinaCapturaYEvitaDuplicarla" classname="com.agencia.atenas.ui.evidencias.EvidenciaViewModelTest" time="0.387"/>
-  <testcase name="viewModelCancelaYLimpiaElEstadoInclusoSiFallaLaCamara" classname="com.agencia.atenas.ui.evidencias.EvidenciaViewModelTest" time="0.141"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

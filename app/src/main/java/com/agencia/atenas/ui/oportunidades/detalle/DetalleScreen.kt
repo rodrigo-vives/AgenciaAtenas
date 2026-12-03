@@ -1,6 +1,9 @@
 package com.agencia.atenas.ui.oportunidades.detalle
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.Alignment
+import com.agencia.atenas.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +18,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agencia.atenas.ui.componentes.MensajeOperacion
 import com.agencia.atenas.ui.componentes.Selector
+import com.agencia.atenas.ui.componentes.CabeceraMarca
+import com.agencia.atenas.ui.componentes.EtiquetaMarca
+import com.agencia.atenas.ui.componentes.FilaDatoMarca
+import com.agencia.atenas.ui.componentes.IconoMarca
 import com.agencia.atenas.ui.evidencias.RecursosOportunidad
 import com.agencia.atenas.data.oportunidades.EstadoOportunidad
 import com.agencia.atenas.data.oportunidades.estadosPermitidos
@@ -50,19 +57,18 @@ viewModel: DetalleViewModel = viewModel()) {
     TemaMarca {
         Scaffold(
         topBar = {
-            Surface(color = FondoEncabezado, contentColor = TextoEncabezado) {
-                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp)) {
-                    TextButton(onClick = onVolver, colors = BotonVolverEncabezado.soloTexto()) { Text("← Volver") }
-                    Text("Detalle de oportunidad", style = MaterialTheme.typography.titleLarge)
-                }
-            }
+            CabeceraMarca("Detalle de oportunidad", onVolver)
         },
         bottomBar = {
             // Estas acciones quedan fuera del desplazamiento para encontrarlas siempre.
             Surface(shadowElevation = 4.dp) {
                 Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onEditar, colors = BotonContorno.contorno(), enabled = estadoFormulario.item != null && !estadoFormulario.ocupado, modifier = Modifier.weight(1f)) { Text("Editar") }
-                    Button(onClick = onSeguimiento, colors = BotonGeneral.relleno(), enabled = estadoFormulario.item != null && !estadoFormulario.ocupado, modifier = Modifier.weight(1f)) { Text("Nueva gestión") }
+                    OutlinedButton(onClick = onEditar, colors = BotonContorno.contorno(), border = BorderStroke(1.dp, BotonContorno.borde),
+                        enabled = estadoFormulario.item != null && !estadoFormulario.ocupado, modifier = Modifier.weight(1f).heightIn(min = Medidas.boton)) {
+                        IconoMarca(R.drawable.ic_marca_editar); Spacer(Modifier.width(6.dp)); Text("Editar")
+                    }
+                    Button(onClick = onSeguimiento, colors = BotonGeneral.relleno(), enabled = estadoFormulario.item != null && !estadoFormulario.ocupado,
+                        modifier = Modifier.weight(1f).heightIn(min = Medidas.boton)) { Text("Nueva gestión") }
                 }
             }
         }
@@ -70,20 +76,26 @@ viewModel: DetalleViewModel = viewModel()) {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (estadoFormulario.cargando) CircularProgressIndicator()
                 estadoFormulario.item?.let { item ->
-                    OutlinedCard(Modifier.fillMaxWidth()) {
+                    OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, BordeTarjeta),
+                        colors = CardDefaults.outlinedCardColors(containerColor = FondoTarjeta)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(item.nombreOportunidad, style = MaterialTheme.typography.headlineSmall)
-                            Text(item.estado.etiqueta, color = MaterialTheme.colorScheme.primary)
-                            Dato("Prioridad", item.prioridad)
-                            Text("${Fechas.visible(item.fechaInicio)} · ${item.horario}")
-                            Text("${item.comuna} · ${item.region}")
-                            Dato("Responsable", item.responsable)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                EtiquetaMarca(item.estado.etiqueta,
+                                    if (item.estado == EstadoOportunidad.CONFIRMADO) FondoOportunidadConfirmada else FondoDestacadoSuave,
+                                    if (item.estado == EstadoOportunidad.CONFIRMADO) TextoOportunidadConfirmada else TextoDestacadoSuave)
+                                EtiquetaMarca("Prioridad ${item.prioridad.lowercase()}", FondoAvisoInicio, TextoAvisoInicio)
+                            }
+                            FilaDatoMarca(R.drawable.ic_inicio_calendario, Fechas.visible(item.fechaInicio))
+                            if (item.horario.isNotBlank()) Text(item.horario, color = TextoSecundario, style = MaterialTheme.typography.bodyMedium)
+                            FilaDatoMarca(R.drawable.ic_marca_ubicacion, listOf(item.comuna, item.region).filter { it.isNotBlank() }.joinToString(", "))
+                            FilaDatoMarca(R.drawable.ic_inicio_contactos, "${item.responsable} · Responsable")
                             Selector("Cambiar estado", item.estado.etiqueta, estadosPermitidos(item.estado).map { it.etiqueta }, !estadoFormulario.ocupado) { elegido ->
                                 viewModel.cambiarEstado(EstadoOportunidad.entries.first { it.etiqueta == elegido })
                             }
                         }
                     }
-                    TabRow(selectedTabIndex = seccion) {
+                    PrimaryTabRow(selectedTabIndex = seccion, containerColor = FondoPantalla) {
                         listOf("Información", "Historial", "Fotos").forEachIndexed { indice, titulo ->
                             Tab(selected = seccion == indice, onClick = { seccion = indice }, text = { Text(titulo) })
                         }
@@ -129,11 +141,29 @@ viewModel: DetalleViewModel = viewModel()) {
                         if (item.estado in listOf(EstadoOportunidad.CONFIRMADO, EstadoOportunidad.ACTIVACION_REALIZADA, EstadoOportunidad.CERRADO)) {
                             OutlinedButton(onClick = onResultado, colors = BotonContorno.contorno()) { Text("Registrar resultado") }
                         }
+                        BloqueInformacion("Organización y contacto") {
+                            Dato("Organización",
+                            item.nombreOrganizacion)
+                            Dato("Tipo de organización",
+                            item.tipoOrganizacion)
+                            Dato("Rubro",
+                            item.rubroOrganizacion)
+                            Dato("Nombre del contacto",
+                            item.nombreContacto)
+                            Dato("Cargo",
+                            item.cargoContacto)
+                            Dato("Área",
+                            item.areaContacto)
+                            Dato("Correo ficticio",
+                            item.correoContacto)
+                            Dato("Teléfono ficticio",
+                            item.telefonoContacto)
+                            Dato("Medio preferente",
+                            item.medioContactoPreferente)
+                        }
                         BloqueInformacion("Información comercial") {
 
                             // CAMBIO: se muestran todos los datos, incluidos los que antes solo estaban en Crear.
-                            Dato("Nombre de la oportunidad",
-                            item.nombreOportunidad)
                             Dato("Tipo de oportunidad",
                             item.tipoOportunidad)
                             Dato("Descripción",
@@ -177,26 +207,7 @@ viewModel: DetalleViewModel = viewModel()) {
                             Dato("Costo referencial ficticio (número CLP)",
                             item.costosReferenciales)
                         }
-                        BloqueInformacion("Organización y contacto") {
-                            Dato("Organización",
-                            item.nombreOrganizacion)
-                            Dato("Tipo de organización",
-                            item.tipoOrganizacion)
-                            Dato("Rubro",
-                            item.rubroOrganizacion)
-                            Dato("Nombre del contacto",
-                            item.nombreContacto)
-                            Dato("Cargo",
-                            item.cargoContacto)
-                            Dato("Área",
-                            item.areaContacto)
-                            Dato("Correo ficticio",
-                            item.correoContacto)
-                            Dato("Teléfono ficticio",
-                            item.telefonoContacto)
-                            Dato("Medio preferente",
-                            item.medioContactoPreferente)
-                        }
+
                         BloqueInformacion("Registro y observaciones") {
                             Dato("Última actualización",
                             item.fechaUltimaActualizacion)
@@ -215,9 +226,10 @@ viewModel: DetalleViewModel = viewModel()) {
 /** Cada grupo conserva todos sus campos dentro de una tarjeta legible. */
 @Composable
 private fun BloqueInformacion(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, BordeTarjeta),
+        colors = CardDefaults.outlinedCardColors(containerColor = FondoTarjeta)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(titulo, style = MaterialTheme.typography.titleLarge)
+            Text(titulo, style = MaterialTheme.typography.titleMedium)
             contenido()
         }
     }
@@ -226,5 +238,9 @@ private fun BloqueInformacion(titulo: String, contenido: @Composable ColumnScope
 @Composable
 fun Dato(etiqueta: String,
 valor: String) {
-    Text("$etiqueta: ${valor.ifBlank { "Sin información" }}")
+    if (valor.isBlank()) return
+    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(etiqueta, color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
+        Text(valor, style = MaterialTheme.typography.bodyMedium)
+    }
 }

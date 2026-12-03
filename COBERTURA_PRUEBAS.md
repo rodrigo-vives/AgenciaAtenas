@@ -2,35 +2,35 @@
 
 ## Resultado comprobado
 
-Fecha del resultado verificado: 21/11/2026. Tarea: `:app:verificarCobertura`.
+Fecha del resultado verificado: 03/12/2026. Tarea: `:app:verificarCobertura`.
 
 | Medida | Resultado |
 | --- | ---: |
-| Pruebas JUnit ejecutadas | 93 |
+| Pruebas JUnit ejecutadas | 94 |
 | Fallos / errores / omitidas | 0 / 0 / 0 |
-| Líneas de lógica cubiertas | 1553 |
-| Líneas de lógica medidas | 1651 |
-| Cobertura de líneas | **94,06 %** |
-| Ramas de lógica cubiertas | 768 de 934 |
-| Cobertura de ramas | **82,23 %** |
+| Líneas de lógica cubiertas | 1563 |
+| Líneas de lógica medidas | 1660 |
+| Cobertura de líneas | **94,16 %** |
+| Ramas de lógica cubiertas | 774 de 942 |
+| Cobertura de ramas | **82,17 %** |
 | Mínimo exigido por la tarea | 80 % en líneas y ramas |
 
-Los porcentajes son `1553 / 1651 × 100` para líneas y `768 / 934 × 100` para ramas. No se calculan contando pruebas ni archivos. El HTML/XML de JaCoCo y el registro de Gradle son la evidencia; este documento explica la medición y no reemplaza esos informes.
+Los porcentajes son `1563 / 1660 × 100` para líneas y `774 / 942 × 100` para ramas. No se calculan contando pruebas ni archivos. El HTML/XML de JaCoCo y el registro de Gradle son la evidencia; este documento explica la medición y no reemplaza esos informes.
 
 ## Ejemplo ya generado para revisar
 
-En la raíz del proyecto, junto a `app`, la carpeta **[evidencias-pruebas/](evidencias-pruebas/README.md)** contiene una ejecución completa realizada el **21/11/2026 a las 22:24**. Se conserva como ejemplo ya ejecutado, con sus informes y registro, para que el docente pueda consultarlo sin depender únicamente de esta explicación.
+En la raíz del proyecto, junto a `app`, la carpeta **[pruebas/](pruebas/README.md)** contiene una ejecución completa realizada el **03/12/2026 a las 00:30**. Se conserva como ejemplo ya ejecutado, con sus informes y registro, para que el docente pueda consultarlo sin depender únicamente de esta explicación.
 
 | Evidencia incluida | Enlace |
 | --- | --- |
-| Informe HTML de JaCoCo | [Abrir cobertura](evidencias-pruebas/ejemplo-2026-11-21/jacoco/html/index.html) |
-| Informe HTML de JUnit | [Abrir resultados](evidencias-pruebas/ejemplo-2026-11-21/junit/index.html) |
-| Contadores de cobertura XML | [informeCobertura.xml](evidencias-pruebas/ejemplo-2026-11-21/jacoco/informeCobertura.xml) |
-| Resumen con fecha y porcentajes | [resumen.json](evidencias-pruebas/ejemplo-2026-11-21/resumen.json) |
-| Registro de ejecución | [ejecucion.log](evidencias-pruebas/ejemplo-2026-11-21/ejecucion.log) |
-| Todos los informes empaquetados | [evidencia-cobertura.zip](evidencias-pruebas/ejemplo-2026-11-21/evidencia-cobertura.zip) |
+| Informe HTML de JaCoCo | [Abrir cobertura](pruebas/actual/jacoco/html/index.html) |
+| Informe HTML de JUnit | [Abrir resultados](pruebas/actual/junit/index.html) |
+| Contadores de cobertura XML | [informeCobertura.xml](pruebas/actual/jacoco/informeCobertura.xml) |
+| Resumen con fecha y porcentajes | [resumen.json](pruebas/actual/resumen.json) |
+| Registro de ejecución | [ejecucion.log](pruebas/actual/ejecucion.log) |
+| Todos los informes empaquetados | [evidencia-cobertura.zip](pruebas/actual/evidencia-cobertura.zip) |
 
-La carpeta `evidencias-pruebas/` no está excluida por el `.gitignore` actual y debe incluirse en el commit y push. GitHub puede mostrar el HTML como código: descargar el repositorio o extraer el ZIP completo y abrir el `index.html` en un navegador. El ejemplo acredita la ejecución indicada; para obtener el resultado del código modificado hay que volver a ejecutar el script.
+La carpeta `pruebas/` no está excluida por el `.gitignore` actual y debe incluirse en el commit y push. GitHub puede mostrar el HTML como código: descargar el repositorio o extraer el ZIP completo y abrir el `index.html` en un navegador. El ejemplo acredita la ejecución indicada; para obtener el resultado del código modificado hay que volver a ejecutar el script.
 
 ## Qué se mide
 
@@ -121,7 +121,7 @@ Si el JDK está en otra ruta:
 
 Se necesita el SDK configurado y acceso a las dependencias en la primera ejecución. No se necesita emulador, backend encendido ni base de datos. JUnit 4 ejecuta; MockK simula dependencias; coroutines-test controla el dispatcher principal; JaCoCo 0.8.16 instrumenta y mide. Los valores predeterminados de las clases Android en las pruebas JVM permiten llamadas como Log; no demuestran el funcionamiento de hardware Android.
 
-`medir-cobertura.ps1` vuelve a lanzar las pruebas JUnit y la medición JaCoCo mediante `:app:verificarCobertura`, comprueba el mínimo del 80 % en líneas y ramas y exporta una carpeta nueva. Se ejecuta directamente en la raíz de este proyecto; los informes se generan en `app/build/reports/` y se exportan a **`evidencias-pruebas/ejecuciones/FECHA-HORA/`**:
+`medir-cobertura.ps1` vuelve a lanzar las pruebas JUnit y la medición JaCoCo mediante `:app:verificarCobertura`, comprueba el mínimo del 80 % en líneas y ramas y exporta una carpeta nueva. Se ejecuta directamente en la raíz de este proyecto; los informes se generan en `app/build/reports/` y se exportan a **`pruebas/FECHA-HORA/`**:
 
 | Archivo | Para qué sirve |
 | --- | --- |
@@ -133,6 +133,8 @@ Se necesita el SDK configurado y acceso a las dependencias en la primera ejecuci
 | `resumen.json` | Fecha, cantidad de pruebas y cobertura medida |
 | `evidencia-cobertura.zip` | Paquete para entregar con todos los informes |
 
-Abrir el HTML dentro de su carpeta o extraer el ZIP completo para conservar enlaces y estilos. La salida actual está fuera de `output`, en `evidencias-pruebas/`, para poder incluirla en el repositorio. El ejemplo guardado no se sobrescribe: las nuevas ejecuciones van dentro de `ejecuciones/`. Gradle puede reutilizar tareas sin cambios; si se requiere forzar su ejecución, usar `:app:verificarCobertura --rerun-tasks` desde la raíz. Los resultados reflejan la versión probada: repetir después de cambiar la lógica.
+Abrir el HTML dentro de su carpeta o extraer el ZIP completo para conservar enlaces y estilos. La salida actual está fuera de `output`, en `pruebas/`, para poder incluirla en el repositorio. El ejemplo guardado no se sobrescribe: las nuevas ejecuciones van dentro de `pruebas/`. Gradle puede reutilizar tareas sin cambios; si se requiere forzar su ejecución, usar `:app:verificarCobertura --rerun-tasks` desde la raíz. Los resultados reflejan la versión probada: repetir después de cambiar la lógica.
 
 Las tareas Gradle disponibles son `:app:informeCobertura` y `:app:verificarCobertura`. La segunda depende de JUnit y del informe, y falla si la proporción de líneas o de ramas cubiertas baja del 80 %. Se puede ejecutar una prueba con el triángulo de Android Studio, utilizar Gradle desde la raíz o generar y exportar la cobertura con el script. Todo se ejecuta en este proyecto; no se crean otras copias ni se borran carpetas.
+
+

@@ -10,6 +10,24 @@ import org.junit.Test
 class AdaptadoresBackendTest {
     private fun json(valor: String) = JsonParser.parseString(valor).asJsonObject
 
+    @Test fun muestraLosResponsablesEnAsignacionesAntiguasSinCambiarOtrosResultados() {
+        val usuarios = listOf(
+            com.agencia.atenas.data.usuarios.UsuarioEntity(1, "admin", "Supervisor", "", "SUPERVISOR"),
+            com.agencia.atenas.data.usuarios.UsuarioEntity(2, "ejecutivo1", "Ejecutivo", "", "EJECUTIVO"))
+        val filas = listOf(
+            json("""{"id_seguimiento":1,"accion":"Asignación","resultado":"1 → 2"}"""),
+            json("""{"id_seguimiento":2,"accion":"Asignación","resultado":"2 → 99"}"""),
+            json("""{"id_seguimiento":3,"accion":"Llamar","resultado":"1 → 2"}"""),
+            json("""{"id_seguimiento":4,"accion":"Asignación","resultado":"admin → ejecutivo1"}"""))
+        filas.forEach { it.addProperty("id_oportunidad", 10); it.addProperty("id_autor", 1) }
+        val historial = historialRemoto(filas, usuarios).associateBy { it.seguimiento.id }
+        assertEquals("admin → ejecutivo1", historial.getValue(1).resultado)
+        assertEquals("ejecutivo1 → Usuario #99", historial.getValue(2).resultado)
+        assertEquals("1 → 2", historial.getValue(3).resultado)
+        assertEquals("admin → ejecutivo1", historial.getValue(4).resultado)
+        assertEquals("1 → 2", filas[0].get("resultado").asString)
+    }
+
     @Test fun conservaNulosYCantidadCeroEnResultadosMultiples() {
         val filas = listOf(
             json("""{"id_seguimiento":8,"id_oportunidad":2,"id_autor":1,"tipo_registro":"ACTIVACION","fecha_realizacion":"2026-11-20","asistentes":null,"contactos_generados":0,"resultado":"Primera evaluación"}"""),

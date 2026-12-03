@@ -19,7 +19,7 @@ fun MensajeOperacion(mensaje: String, esError: Boolean) {
     Surface(color = fondo, contentColor = texto, shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(if (esError) "Revisa la operación" else "Resultado de la operación",
+            Text(if (esError) "No se pudo completar" else "Listo",
                 style = MaterialTheme.typography.labelLarge)
             Text(mensaje)
         }

@@ -22,6 +22,7 @@ import com.agencia.atenas.R
 import com.agencia.atenas.data.usuarios.Roles
 import com.agencia.atenas.data.usuarios.UsuarioEntity
 import com.agencia.atenas.ui.theme.*
+import com.agencia.atenas.ui.componentes.CabeceraMarca
 
 @Composable
 fun PerfilScreen(
@@ -32,13 +33,13 @@ fun PerfilScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     TemaMarca {
-        Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Scaffold(containerColor = MaterialTheme.colorScheme.background,
+            topBar = { CabeceraMarca("Mi perfil", onVolver) }) { padding ->
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                EncabezadoPerfil(onVolver)
                 Column(
                     modifier = Modifier.padding(20.dp).widthIn(max = 520.dp).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -64,43 +65,12 @@ fun PerfilScreen(
 }
 
 @Composable
-private fun EncabezadoPerfil(onVolver: () -> Unit) {
-    val colores = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.fillMaxWidth().background(colores.inverseSurface).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable.atenea_icono),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp).clip(MaterialTheme.shapes.small)
-            )
-            Text("Agencia Atenas", color = colores.inverseOnSurface,
-                style = MaterialTheme.typography.titleMedium)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onVolver, colors = BotonVolverEncabezado.soloTexto()) {
-                Text("← Volver")
-            }
-            Column(modifier = Modifier.padding(start = 8.dp).weight(1f)) {
-                Text("Mi perfil", color = colores.inverseOnSurface,
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Datos de la cuenta actual", color = colores.inverseOnSurface,
-                    style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-@Composable
 private fun TarjetaPerfil(usuario: UsuarioEntity, oportunidadesVisibles: Int) {
     val supervisor = usuario.rol == Roles.SUPERVISOR
     val colores = MaterialTheme.colorScheme
-    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+        border = androidx.compose.foundation.BorderStroke(1.dp, BordeTarjeta),
+        colors = CardDefaults.outlinedCardColors(containerColor = FondoTarjeta)) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

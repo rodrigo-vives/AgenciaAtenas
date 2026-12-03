@@ -1,10 +1,7 @@
-Verificación realizada: 21/11/2026
+Verificación del APK: 03/12/2026
 Archivo: app/release/app-release.apk
-Herramienta: Android SDK Build Tools 36.0.0 - apksigner verify --verbose --print-certs
-Código de salida: 0
-SHA-256 del APK: 1683DBC63B6EE9597D0C42D661282CF85057FD9A8FF53624187D75BA0084934A
+SHA-256: 78ea1c0d103c96ce972c6df455af8cbddaf3783bf87f50e297507bcaf2b239bc
 
-Salida de apksigner:
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true

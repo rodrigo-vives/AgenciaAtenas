@@ -85,9 +85,9 @@ fun RecursosOportunidad(item: OportunidadDetalle, viewModel: EvidenciaViewModel 
     // ANIMACIÓN 3: Crossfade sustituye el mensaje anterior por el nuevo mediante
     // un desvanecimiento. Observa la cantidad real publicada después de guardar:
     // cancelar la cámara no cambia el contador ni anuncia una foto inexistente.
-    // Duración de un segundo para que se pueda observar la transición en la defensa.
+    // Transición breve para acompañar la actualización sin retrasar la interacción.
     // Solo cambia la presentación: el contador sigue usando la cantidad realmente guardada.
-    Crossfade(targetState = estado.fotos.size, animationSpec = tween(1000),
+    Crossfade(targetState = estado.fotos.size, animationSpec = tween(200),
         label = "Cantidad de fotografías guardadas") { cantidad ->
         Text(when (cantidad) {
             0 -> "No hay fotografías guardadas"
@@ -149,9 +149,9 @@ private fun VistaPreviaFoto(ruta: String, numero: Int) {
     // despliega su espacio. La animación representa el resultado, no guarda archivos.
     var ampliada by rememberSaveable(ruta) { mutableStateOf(false) }
     AnimatedVisibility(visible = imagen != null,
-        // Entrada deliberadamente más lenta para hacer visible el despliegue de la nueva foto.
-        enter = fadeIn(tween(900)) + expandVertically(tween(900)),
-        exit = fadeOut(tween(600)) + shrinkVertically(tween(600))) {
+        // La aparición acompaña la carga sin introducir esperas artificiales.
+        enter = fadeIn(tween(240)) + expandVertically(tween(240)),
+        exit = fadeOut(tween(180)) + shrinkVertically(tween(180))) {
         imagen?.let { bitmap ->
             Image(bitmap = bitmap, contentDescription = "Ampliar fotografía $numero de esta oportunidad",
                 modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)
@@ -190,10 +190,10 @@ private fun FotoAmpliada(imagen: ImageBitmap, numero: Int, onCerrar: () -> Unit)
         // del diálogo y la imagen con Fit parecía achicarse antes de agrandarse.
         Box(Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.9f)) {
             AnimatedVisibility(visibleState = transicion, modifier = Modifier.fillMaxSize(),
-                // Se alarga el desvanecimiento para la demostración. No animamos medidas
+                // Desvanecimiento breve y estable. No animamos medidas
                 // ni escala: la foto permanece estable durante toda la apertura y el cierre.
-                enter = fadeIn(tween(800)),
-                exit = fadeOut(tween(650))) {
+                enter = fadeIn(tween(220)),
+                exit = fadeOut(tween(180))) {
                 Surface(modifier = Modifier.fillMaxSize(),
                     shape = MaterialTheme.shapes.large) {
                     Column(Modifier.padding(16.dp)) {

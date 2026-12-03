@@ -1,6 +1,17 @@
 package com.agencia.atenas.ui.navegacion
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.agencia.atenas.R
+import com.agencia.atenas.ui.componentes.IconoMarca
+import com.agencia.atenas.ui.theme.*
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,6 +38,17 @@ import com.agencia.atenas.ui.perfil.PerfilScreen
 @Composable
 fun Navegacion() {
     val navController = rememberNavController()
+    val entradaActual by navController.currentBackStackEntryAsState()
+    val rutaActual = entradaActual?.destination?.route
+    var catalogoEnEdicion by remember { mutableStateOf(false) }
+    val principales = listOf("inicio", "lista", "organizaciones", "contactos")
+    val irPrincipal: (String) -> Unit = { destino ->
+        navController.navigate(destino) {
+            popUpTo("inicio") { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     val salir: () -> Unit = {
         SesionActual.cerrar()
@@ -42,7 +64,25 @@ fun Navegacion() {
         Unit
     }
 
-    NavHost(navController = navController, startDestination = "login") {
+    TemaMarca {
+    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
+        if (rutaActual in principales && !catalogoEnEdicion) {
+            NavigationBar(containerColor = FondoTarjeta, contentColor = TextoPrincipal) {
+                val etiquetas = listOf("Inicio", "Oportunidades", "Organizaciones", "Contactos")
+                val iconos = listOf(R.drawable.ic_marca_inicio, R.drawable.ic_inicio_maletin,
+                    R.drawable.ic_inicio_edificio, R.drawable.ic_inicio_contactos)
+                principales.forEachIndexed { indice, ruta ->
+                    NavigationBarItem(selected = rutaActual == ruta, onClick = { irPrincipal(ruta) },
+                        icon = { IconoMarca(iconos[indice]) },
+                        label = { Text(etiquetas[indice], style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = ColorPrincipal,
+                            selectedTextColor = ColorPrincipal, indicatorColor = FondoDestacadoSuave,
+                            unselectedIconColor = TextoSecundario, unselectedTextColor = TextoSecundario))
+                }
+            }
+        }
+    }) { espacio ->
+    NavHost(navController = navController, startDestination = "login", modifier = Modifier.padding(espacio).consumeWindowInsets(espacio)) {
         composable("login") {
             LoginScreen(onLoginExitoso = {
                 navController.navigate("inicio") {
@@ -52,10 +92,10 @@ fun Navegacion() {
         }
         composable("inicio") {
             InicioScreen(
-                onLista = { navController.navigate("lista") },
+                onLista = { irPrincipal("lista") },
                 onPerfil = { navController.navigate("perfil") },
-                onOrganizaciones = { navController.navigate("organizaciones") },
-                onContactos = { navController.navigate("contactos") },
+                onOrganizaciones = { irPrincipal("organizaciones") },
+                onContactos = { irPrincipal("contactos") },
                 onSupervisor = { navController.navigate("supervisor") },
                 onSalir = salir,
                 onSeguimiento = { oportunidadId, pendienteId ->
@@ -72,7 +112,8 @@ fun Navegacion() {
                 onCerrarSesion = salir,
                 onEditar = { navController.navigate("editar/$it") },
                 onSeguimiento = { navController.navigate("seguimiento/$it") },
-                onVolver = volver
+                onVolver = volver,
+                onPerfil = { navController.navigate("perfil") }
             )
         }
         composable("crear") {
@@ -109,10 +150,12 @@ fun Navegacion() {
         // Dos rutas reutilizan el formulario de catálogo, con responsabilidades iguales.
         composable("organizaciones") {
             CatalogoScreen(esContacto = false, onVolver = volver,
+                onPerfil = { navController.navigate("perfil") }, onFormularioVisible = { catalogoEnEdicion = it },
                 onHistorial = { id -> navController.navigate("historialOrganizacion/$id") })
         }
         composable("contactos") {
             CatalogoScreen(esContacto = true, onVolver = volver,
+                onPerfil = { navController.navigate("perfil") }, onFormularioVisible = { catalogoEnEdicion = it },
                 onHistorial = { id -> navController.navigate("historialContacto/$id") })
         }
         composable(
@@ -150,5 +193,7 @@ fun Navegacion() {
                 onDetalle = { id -> navController.navigate("detalle/$id") }
             )
         }
+    }
+    }
     }
 }

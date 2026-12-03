@@ -1,0 +1,12 @@
+﻿{
+    "fecha":  "2026-12-03T00:30:09.8710149-03:00",
+    "pruebas":  94,
+    "lineasCubiertas":  1563,
+    "lineasTotales":  1660,
+    "coberturaLineas":  94.16,
+    "ramasCubiertas":  774,
+    "ramasTotales":  942,
+    "coberturaRamas":  82.17,
+    "minimo":  80,
+    "proyecto":  "C:\\Users\\omarm\\OneDrive\\Desktop\\Duoc\\aplicaciones moviles\\AgenciaAtenas-main\\AgenciaAtenas-main"
+}

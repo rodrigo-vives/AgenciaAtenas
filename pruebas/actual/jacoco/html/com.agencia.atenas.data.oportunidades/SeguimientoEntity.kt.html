@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeguimientoEntity.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.agencia.atenas.data.oportunidades</a> &gt; <span class="el_source">SeguimientoEntity.kt</span></div><h1>SeguimientoEntity.kt</h1><pre class="source lang-java linenums">package com.agencia.atenas.data.oportunidades
+
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Ignore
+import androidx.room.PrimaryKey
+import com.agencia.atenas.data.catalogos.ContactoEntity
+import com.agencia.atenas.data.usuarios.UsuarioEntity
+
+/**
+ * CAMBIO: la gestión referencia al usuario por responsableId, sin copiar su login.
+ * Al leer el historial se une usuarios para mostrar quién realizó la acción.
+ * El id del autor no cambia si la oportunidad se reasigna a otra persona.
+ */
+@Entity(
+    tableName = &quot;seguimientos&quot;,
+    foreignKeys = [
+        ForeignKey(entity = GestionOportunidadEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;oportunidadId&quot;], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = UsuarioEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;responsableId&quot;], onDelete = ForeignKey.RESTRICT),
+        ForeignKey(entity = ContactoEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;contactoId&quot;], onDelete = ForeignKey.RESTRICT),
+        // La resolución es otra gestión con acción, resultado, fecha y autor propios.
+        // En lugar de duplicar esos datos, apuntamos al registro que completó la tarea.
+        ForeignKey(entity = SeguimientoEntity::class, parentColumns = [&quot;id&quot;],
+            childColumns = [&quot;resueltaPorId&quot;], onDelete = ForeignKey.SET_NULL)
+    ],
+    indices = [Index(&quot;oportunidadId&quot;), Index(&quot;responsableId&quot;), Index(&quot;contactoId&quot;),
+        Index(value = [&quot;resueltaPorId&quot;], unique = true)]
+)
+<span class="fc" id="L34">data class SeguimientoEntity(</span>
+<span class="fc" id="L35">    @PrimaryKey(autoGenerate = true) val id: Int = 0,</span>
+<span class="fc" id="L36">    val oportunidadId: Int,</span>
+<span class="fc" id="L37">    val responsableId: Int,</span>
+<span class="fc" id="L38">    val fechaHora: String,</span>
+<span class="fc" id="L39">    val accion: String,</span>
+<span class="fc" id="L40">    val resultado: String,</span>
+<span class="fc" id="L41">    val proximaAccion: String,</span>
+<span class="fc" id="L42">    val fechaProxima: String,</span>
+<span class="fc" id="L43">    val observaciones: String,</span>
+    // null: la próxima acción sigue abierta. Un ID: otra gestión registró su resultado.
+    // Esta columna no afecta a la acción ya realizada de esta fila: solo a su próxima acción.
+<span class="fc" id="L46">    val resueltaPorId: Int? = null,</span>
+    // Guarda con quién se realizó esta gestión. Cambiar luego el contacto principal
+    // no mueve las gestiones antiguas a otra persona. null = no se conocía un contacto.
+<span class="fc" id="L49">    val contactoId: Int? = null</span>
+<span class="fc" id="L50">)</span>
+
+// Proyección de lectura: combina la gestión con el nombre actual de su autor.
+<span class="pc" id="L53">data class SeguimientoDetalle(</span>
+<span class="fc" id="L54">    @Embedded val seguimiento: SeguimientoEntity,</span>
+<span class="pc" id="L55">    val responsable: String,</span>
+<span class="pc" id="L56">    val fechaResolucion: String? = null,</span>
+<span class="pc" id="L57">    val resultadoResolucion: String? = null,</span>
+<span class="pc" id="L58">    val autorResolucion: String? = null</span>
+<span class="nc" id="L59">) {</span>
+    @get:Ignore
+<span class="nc" id="L61">    val fechaHora get() = seguimiento.fechaHora</span>
+    @get:Ignore
+<span class="nc" id="L63">    val accion get() = seguimiento.accion</span>
+    @get:Ignore
+<span class="fc" id="L65">    val resultado get() = seguimiento.resultado</span>
+    @get:Ignore
+<span class="nc" id="L67">    val proximaAccion get() = seguimiento.proximaAccion</span>
+    @get:Ignore
+<span class="nc" id="L69">    val fechaProxima get() = seguimiento.fechaProxima</span>
+    @get:Ignore
+<span class="nc" id="L71">    val observaciones get() = seguimiento.observaciones</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

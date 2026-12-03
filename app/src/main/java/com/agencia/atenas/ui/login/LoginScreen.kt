@@ -29,6 +29,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import com.agencia.atenas.ui.componentes.IconoMarca
+import com.agencia.atenas.ui.componentes.coloresCampoMarca
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -108,6 +119,7 @@ private fun FormularioIngreso(
     onPassword: (String) -> Unit,
     onIngresar: () -> Unit
 ) {
+    var mostrarPassword by remember { mutableStateOf(false) }
     OutlinedCard(
         modifier = Modifier
             .padding(20.dp)
@@ -131,6 +143,8 @@ private fun FormularioIngreso(
                 enabled = !estado.cargando,
                 singleLine = true,
                 isError = estado.errorUsuario,
+                colors = coloresCampoMarca(),
+                shape = MaterialTheme.shapes.medium,
                 supportingText = if (estado.errorUsuario) {
                     { Text("El usuario es obligatorio") }
                 } else null,
@@ -143,7 +157,14 @@ private fun FormularioIngreso(
                 enabled = !estado.cargando,
                 singleLine = true,
                 isError = estado.errorPassword,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (mostrarPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { mostrarPassword = !mostrarPassword }) {
+                        IconoMarca(R.drawable.ic_marca_ojo, if (mostrarPassword) "Ocultar contraseña" else "Mostrar contraseña")
+                    }
+                },
+                colors = coloresCampoMarca(),
+                shape = MaterialTheme.shapes.medium,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 supportingText = if (estado.errorPassword) {
                     { Text("La contraseña es obligatoria") }
@@ -160,6 +181,10 @@ private fun FormularioIngreso(
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
+                if (estado.cargando) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
                 Text(if (estado.cargando) "Ingresando…" else "Ingresar")
             }
         }

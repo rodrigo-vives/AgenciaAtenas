@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.agencia.atenas.utils.fechas.AlertasEventoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.709Z" hostname="DAROM" time="0.002">
+  <properties/>
+  <testcase name="calculaDiasAlCruzarMesYAnio" classname="com.agencia.atenas.utils.fechas.AlertasEventoTest" time="0.002"/>
+  <testcase name="omiteFechasInvalidasYEstadosTerminados" classname="com.agencia.atenas.utils.fechas.AlertasEventoTest" time="0.0"/>
+  <testcase name="incluyeHoyYElSeptimoDiaPeroNoElOctavo" classname="com.agencia.atenas.utils.fechas.AlertasEventoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -97,7 +97,19 @@ fun nombreAutor(id: Int, usuarios: List<UsuarioEntity>): String =
     usuarios.firstOrNull { it.id == id }?.usuario ?: "Usuario #$id"
 
 fun historialRemoto(filas: List<JsonObject>, usuarios: List<UsuarioEntity>): List<SeguimientoDetalle> {
-    val registros = filas.map { it.seguimiento() }
+    val registros = filas.map {
+        val registro = it.seguimiento()
+        // Las asignaciones antiguas guardan IDs. Solo traducimos su presentación;
+        // el registro original del servidor conserva sus datos históricos.
+        val cambio = if (registro.accion == "Asignación")
+            Regex("""\s*(\d+)\s*→\s*(\d+)\s*""").matchEntire(registro.resultado) else null
+        if (cambio == null) registro else {
+            val anterior = cambio.groupValues[1].toIntOrNull()
+            val nuevo = cambio.groupValues[2].toIntOrNull()
+            if (anterior == null || nuevo == null) registro else registro.copy(
+                resultado = "${nombreAutor(anterior, usuarios)} → ${nombreAutor(nuevo, usuarios)}")
+        }
+    }
     return registros.sortedByDescending { it.id }.map { s ->
         val resolucion = registros.firstOrNull { it.id == s.resueltaPorId }
         SeguimientoDetalle(s, nombreAutor(s.responsableId, usuarios), resolucion?.fechaHora,
