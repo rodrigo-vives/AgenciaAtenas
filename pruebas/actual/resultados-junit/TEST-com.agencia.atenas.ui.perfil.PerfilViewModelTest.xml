@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.perfil.PerfilViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.622Z" hostname="DAROM" time="0.073">
+<testsuite name="com.agencia.atenas.ui.perfil.PerfilViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:02.808Z" hostname="DAROM" time="0.187">
   <properties/>
-  <testcase name="perfilReflejaLosCambiosDeCuentaOportunidadesYCierreDeSesion" classname="com.agencia.atenas.ui.perfil.PerfilViewModelTest" time="0.073"/>
+  <testcase name="muestraUsuarioYOportunidadesVisibles" classname="com.agencia.atenas.ui.perfil.PerfilViewModelTest" time="0.065"/>
+  <testcase name="limpiaPerfilAlCerrarSesion" classname="com.agencia.atenas.ui.perfil.PerfilViewModelTest" time="0.059"/>
+  <testcase name="actualizaPerfilYContadorCuandoCambianLosDatos" classname="com.agencia.atenas.ui.perfil.PerfilViewModelTest" time="0.062"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

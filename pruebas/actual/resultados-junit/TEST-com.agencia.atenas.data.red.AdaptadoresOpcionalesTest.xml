@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:04.845Z" hostname="DAROM" time="0.176">
+<testsuite name="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:58.590Z" hostname="DAROM" time="0.231">
   <properties/>
-  <testcase name="detalleSinRelacionesNoInventaEtiquetasNiContactos" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.06"/>
-  <testcase name="detalleBuscaPorIdAunqueLaPrimeraRelacionNoCoincida" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.055"/>
-  <testcase name="clavesAusentesNulasYLimitesNumericosSeDistinguen" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.061"/>
+  <testcase name="detalleSinRelacionesNoInventaEtiquetasNiContactos" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.092"/>
+  <testcase name="detalleBuscaPorIdAunqueLaPrimeraRelacionNoCoincida" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.075"/>
+  <testcase name="clavesAusentesNulasYLimitesNumericosSeDistinguen" classname="com.agencia.atenas.data.red.AdaptadoresOpcionalesTest" time="0.064"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

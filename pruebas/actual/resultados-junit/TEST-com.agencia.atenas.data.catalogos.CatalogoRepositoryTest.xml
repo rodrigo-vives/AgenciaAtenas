@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.data.catalogos.CatalogoRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:01.778Z" hostname="DAROM" time="2.731">
+<testsuite name="com.agencia.atenas.data.catalogos.CatalogoRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:54.924Z" hostname="DAROM" time="3.3">
   <properties/>
-  <testcase name="catalogosRechazanDatosInvalidosSinEnviarAlServidor" classname="com.agencia.atenas.data.catalogos.CatalogoRepositoryTest" time="2.731"/>
+  <testcase name="catalogosRechazanDatosInvalidosSinEnviarAlServidor" classname="com.agencia.atenas.data.catalogos.CatalogoRepositoryTest" time="3.3"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (C:\Users\omarm\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.2\62f38a6faf7f069d661b79a07d566f504b0b20c4\byte-buddy-agent-1.18.2.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning

@@ -30,6 +30,12 @@ class UbicacionesRepositoryTest {
     }
 
 
+    /**
+     * Qué comprueba: Consulta filas de distintas regiones con una comuna repetida en distinta
+     * capitalización.
+     * Resultado esperado: Las regiones quedan ordenadas, sus comunas no se mezclan y las repeticiones
+     * se eliminan.
+     */
     @Test fun agrupaPorRegionSinMezclarComunasYQuitaDuplicados() = runBlocking {
         val regiones = UbicacionesRepository(ApiFalsa { ejemplo }).obtener()
         assertEquals(listOf("05", "13"), regiones.map { it.codigo })
@@ -38,6 +44,11 @@ class UbicacionesRepositoryTest {
     }
 
 
+    /**
+     * Qué comprueba: Solicita dos veces las ubicaciones y una tercera con forzar igual a true.
+     * Resultado esperado: La segunda lectura reutiliza la caché; la forzada sí llama de nuevo a la
+     * API falsa.
+     */
     @Test fun comparteCacheYElReintentoFuerzaNuevaConsulta() = runBlocking {
         val api = ApiFalsa { ejemplo }
         val repo = UbicacionesRepository(api)
@@ -48,6 +59,10 @@ class UbicacionesRepositoryTest {
     }
 
 
+    /**
+     * Qué comprueba: Simula error del servicio, límite de transferencia excedido y lista vacía.
+     * Resultado esperado: Ninguna respuesta se acepta como lista completa de ubicaciones.
+     */
     @Test fun noEntregaListaParcialSiElServicioIndicaErrorORecorte() = runBlocking {
         for (respuesta in listOf(ejemplo.copy(exceededTransferLimit = true),
             RespuestaUbicacionesDto(error = ErrorUbicacionesDto(500, "Error")), RespuestaUbicacionesDto(features = emptyList()))) {
@@ -59,6 +74,11 @@ class UbicacionesRepositoryTest {
     }
 
 
+    /**
+     * Qué comprueba: Carga ubicaciones válidas y hace fallar una actualización forzada.
+     * Resultado esperado: El fallo se comunica y una consulta normal posterior todavía recupera la
+     * caché válida anterior.
+     */
     @Test fun conservaCacheAnteriorSiFallaUnaRecarga() = runBlocking {
         var falla = false
         val api = ApiFalsa { if (falla) throw java.io.IOException() else ejemplo }
@@ -70,6 +90,11 @@ class UbicacionesRepositoryTest {
     }
 
 
+    /**
+     * Qué comprueba: Un servidor HTTP ficticio registra los parámetros y cabeceras de la API externa.
+     * Resultado esperado: Se piden nombres sin geometrías y no se envía la autorización del backend
+     * propio.
+     */
     @Test fun retrofitConsultaSoloNombresSinEnviarCredencialesDelBackend() = runBlocking {
         val servidor = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         val auth = AtomicReference<String>()

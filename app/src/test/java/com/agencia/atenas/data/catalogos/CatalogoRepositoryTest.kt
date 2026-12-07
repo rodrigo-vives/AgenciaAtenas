@@ -16,6 +16,12 @@ class CatalogoRepositoryTest : BaseBackendTest() {
         try { operacion() } catch(e: Exception) { return e }
         throw AssertionError("La operación inválida debió rechazarse")
     }
+    /**
+     * Qué comprueba: Consulta catálogos y prueba longitudes, formatos, organización de contacto y
+     * sesión inválidos.
+     * Resultado esperado: Los datos iniciales se leen correctamente y los guardados inválidos se
+     * rechazan sin aumentar las listas del servidor simulado.
+     */
     @Test fun catalogosRechazanDatosInvalidosSinEnviarAlServidor() = runBlocking {
         val repo=CatalogoRepository()
         assertEquals("Organización demo",repo.obtenerNombre(1,false))

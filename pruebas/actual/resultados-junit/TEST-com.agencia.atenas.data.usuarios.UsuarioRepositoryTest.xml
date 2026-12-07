@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.data.usuarios.UsuarioRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:05.577Z" hostname="DAROM" time="0.07">
+<testsuite name="com.agencia.atenas.data.usuarios.UsuarioRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:59.405Z" hostname="DAROM" time="0.091">
   <properties/>
-  <testcase name="usuarioSoloAceptaIdentidadActivaConRolConocido" classname="com.agencia.atenas.data.usuarios.UsuarioRepositoryTest" time="0.07"/>
+  <testcase name="usuarioSoloAceptaIdentidadActivaConRolConocido" classname="com.agencia.atenas.data.usuarios.UsuarioRepositoryTest" time="0.091"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

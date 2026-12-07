@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.login.LoginViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:06.587Z" hostname="DAROM" time="0.201">
+<testsuite name="com.agencia.atenas.ui.login.LoginViewModelTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:01.132Z" hostname="DAROM" time="0.335">
   <properties/>
-  <testcase name="loginValidaCredencialesYConservaCamposSiFalla" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.073"/>
-  <testcase name="loginExitosoGuardaIdentidadYRetiraPasswordDelFormulario" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.128"/>
+  <testcase name="rechazaUsuarioYContrasenaVacios" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.067"/>
+  <testcase name="conservaUsuarioSiFallaLaConexion" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.067"/>
+  <testcase name="iniciaSesionLimpiaContrasenaYActualizaDatos" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.123"/>
+  <testcase name="informaCredencialesIncorrectasSinNavegar" classname="com.agencia.atenas.ui.login.LoginViewModelTest" time="0.077"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

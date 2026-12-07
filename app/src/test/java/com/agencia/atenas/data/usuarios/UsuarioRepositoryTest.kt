@@ -15,6 +15,12 @@ class UsuarioRepositoryTest : BaseBackendTest() {
         try { operacion() } catch(e: Exception) { return e }
         throw AssertionError("La operación inválida debió rechazarse")
     }
+    /**
+     * Qué comprueba: Autentica un usuario válido y simula perfiles con ID inválido, cuenta inactiva,
+     * rol desconocido o credenciales incorrectas.
+     * Resultado esperado: Solo se acepta una identidad válida y el listado de ejecutivos contiene las
+     * cuentas esperadas.
+     */
     @Test fun usuarioSoloAceptaIdentidadActivaConRolConocido() = runBlocking {
         val repo=UsuarioRepository()
         assertEquals("admin",repo.autenticarEnBackend(" admin ","prueba")!!.usuario)

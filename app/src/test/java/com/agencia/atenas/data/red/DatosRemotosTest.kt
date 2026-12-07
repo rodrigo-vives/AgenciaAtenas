@@ -14,6 +14,12 @@ class DatosRemotosTest : BaseBackendTest() {
         try { operacion() } catch(e: Exception) { return e }
         throw AssertionError("La operación inválida debió rechazarse")
     }
+    /**
+     * Qué comprueba: Confirma una asignación pero provoca un fallo en la recarga posterior; luego
+     * recupera la lectura.
+     * Resultado esperado: La asignación no se repite, se informa del refresco fallido y al reintentar
+     * se muestran los datos confirmados.
+     */
     @Test fun actualizacionFallidaNoDuplicaUnaEscrituraConfirmada() = runBlocking {
         val repo=OportunidadRepository()
         falloLectura=java.io.IOException("Red caída")
@@ -28,6 +34,11 @@ class DatosRemotosTest : BaseBackendTest() {
     }
 
 
+    /**
+     * Qué comprueba: Carga datos con rol ejecutivo y después simula que su sesión deja de ser válida.
+     * Resultado esperado: No consulta el listado restringido de usuarios; al invalidarse la sesión se
+     * retiran oportunidades y se comunica el problema.
+     */
     @Test fun sesionInvalidaRetiraDatosYCuentaEjecutivaNoConsultaUsuarios() = runBlocking {
         perfil=perfil.copy(rol="EJECUTIVO")
         SesionActual.iniciar(perfil.entidad(),"Basic prueba")

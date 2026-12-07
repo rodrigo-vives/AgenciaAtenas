@@ -30,6 +30,13 @@ class UbicacionesFormularioTest {
     }
 
 
+    // ApiFalsa provoca primero IOException. yield permite avanzar la corrutina; tras recuperar el servicio, reintentar debe cargar regiones y retirar el mensaje de error.
+    /**
+     * Qué comprueba: Una API falsa falla en la primera consulta de ubicaciones y responde al
+     * reintentar.
+     * Resultado esperado: Se muestra el error inicial; después aparecen las regiones y desaparece el
+     * error.
+     */
     @Test fun informaFalloYPermiteRecuperarConReintento() = runBlocking {
         var falla = true
         val formulario = UbicacionesFormulario(this, UbicacionesRepository(ApiFalsa {
@@ -46,6 +53,13 @@ class UbicacionesFormularioTest {
     }
 
 
+    // CompletableDeferred mantiene la primera consulta esperando. El reintento debe cancelarla y publicar solo la segunda respuesta, sin quedar cargando.
+    /**
+     * Qué comprueba: Mantiene una consulta de ubicaciones esperando y lanza una segunda mediante
+     * reintentar.
+     * Resultado esperado: La consulta anterior se cancela, se publican los datos nuevos y el
+     * formulario no queda cargando.
+     */
     @Test fun reintentarCancelaLaConsultaAnteriorSinPublicarDatosAntiguos() = runBlocking {
         var llamadas = 0
         val espera = CompletableDeferred<RespuestaUbicacionesDto>()

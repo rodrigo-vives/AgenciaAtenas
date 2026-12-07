@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.730Z" hostname="DAROM" time="0.001">
+<testsuite name="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:03.046Z" hostname="DAROM" time="0.002">
   <properties/>
-  <testcase name="validarNoBorraLosDatosDelBorrador" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.0"/>
-  <testcase name="validaSitioWebYTextosComplementarios" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.001"/>
+  <testcase name="validarNoBorraLosDatosDelBorrador" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.001"/>
+  <testcase name="validaSitioWebYTextosComplementarios" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.0"/>
   <testcase name="contactoRequiereOrganizacionValida" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.0"/>
-  <testcase name="organizacionSoloExigeNombreYLimitaLongitudes" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.0"/>
+  <testcase name="organizacionSoloExigeNombreYLimitaLongitudes" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.001"/>
   <testcase name="contactoNoAceptaCorreoNiTelefonoConFormatoInvalido" classname="com.agencia.atenas.utils.validacion.ValidarCatalogoTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

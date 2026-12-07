@@ -31,7 +31,7 @@ import com.agencia.atenas.data.oportunidades.SeguimientoEntity
 
 <span class="fc" id="L32">    fun cargar(id: Int, pendienteInicialId: Int = 0) {</span>
         // Se cancela el collect anterior: volver a primer plano no duplica observadores.
-<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        consultaHistorial?.cancel()</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        consultaHistorial?.cancel()</span>
 <span class="fc" id="L35">        consultaHistorial = viewModelScope.launch {</span>
 <span class="fc" id="L36">            try {</span>
 <span class="fc" id="L37">                val oportunidad = repository.obtener(id)</span>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.data.red.PerfilApiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:05.251Z" hostname="DAROM" time="0.278">
+<testsuite name="com.agencia.atenas.data.red.PerfilApiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:59.086Z" hostname="DAROM" time="0.267">
   <properties/>
-  <testcase name="consultaPerfilConBasicYLeeElFormatoDelBackend" classname="com.agencia.atenas.data.red.PerfilApiTest" time="0.263"/>
+  <testcase name="consultaPerfilConBasicYLeeElFormatoDelBackend" classname="com.agencia.atenas.data.red.PerfilApiTest" time="0.252"/>
   <testcase name="credencialesIncorrectasNoDevuelvenUnPerfil" classname="com.agencia.atenas.data.red.PerfilApiTest" time="0.008"/>
   <testcase name="conservaElPerfilInactivoParaQueElRepositorioRechaceElAcceso" classname="com.agencia.atenas.data.red.PerfilApiTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>

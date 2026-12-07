@@ -2,7 +2,7 @@
 
 Aplicación Android académica para gestionar oportunidades y activaciones comerciales: organizaciones, contactos, eventos, responsables, seguimientos y resultados. La app consulta y guarda los datos mediante Retrofit y un backend Spring Boot conectado a MySQL. Se utilizan datos ficticios para la demostración.
 
-**Documentación actualizada: 03/12/2026.** Código Android compilado y evidencia de **94 pruebas aprobadas**, con **94,16 % de líneas** y **82,17 % de ramas** cubiertas. APK release regenerado, versión **1.0.1**, con firma digital verificada.
+**Documentación actualizada: 06/12/2026.** Código Android compilado y evidencia de **115 pruebas aprobadas**, con **94,16 % de líneas** y **82,27 % de ramas** cubiertas. APK release regenerado, versión **1.0.1**, con firma digital verificada.
 
 ## Contenido
 
@@ -192,18 +192,20 @@ Son cuentas académicas, no credenciales de MySQL ni de firma. El login no crea 
 
 JUnit 4 ejecuta las pruebas, MockK simula dependencias externas, `kotlinx-coroutines-test` controla los ViewModels y JaCoCo mide la lógica. Las pruebas están en `app/src/test/java/com/agencia/atenas/`, distribuidas en `ui`, `data`, `utils` y `apoyo`.
 
-| Resultado verificado el 03/12/2026 | Medición |
+| Resultado verificado el 06/12/2026 | Medición |
 | --- | --- |
-| Pruebas aprobadas | **94**, sin fallos, errores ni omitidas |
+| Pruebas aprobadas | **115**, sin fallos, errores ni omitidas |
 | Cobertura de líneas | **94,16 %**: 1563 de 1660 |
-| Cobertura de ramas | **82,17 %**: 774 de 942 |
+| Cobertura de ramas | **82,27 %**: 775 de 942 |
 | Umbral automático | **80 % en líneas y ramas**, comprobados por separado |
 
 Se miden ViewModels, repositorios activos, sesión, adaptadores, validaciones, filtros, fechas, ubicaciones y utilidades. Se excluyen presentación Compose, código generado y Room histórico; el alcance está explicado en [COBERTURA_PRUEBAS.md](COBERTURA_PRUEBAS.md). No se afirma cobertura de la interfaz completa ni del servidor SQL.
 
+Las pruebas de UI se reorganizaron para facilitar su estudio: nombres por comportamiento y comentarios de preparación, acción y comprobación. El [mapa de los casos para exponer](COBERTURA_PRUEBAS.md#estudiar-y-demostrar-las-pruebas-de-ui) permite localizar cada prueba. Este cambio solo afecta a las pruebas y no requiere regenerar el APK.
+
 ### Evidencia vigente
 
-En la raíz, junto a `app`, está **[pruebas/](pruebas/README.md)**. Contiene un ejemplo completo de la ejecución del **03/12/2026 a las 00:30**, disponible para revisar sin ejecutar primero el proyecto:
+En la raíz, junto a `app`, está **[pruebas/](pruebas/README.md)**. Contiene un ejemplo completo de la ejecución del **06/12/2026 a las 20:48**, disponible para revisar sin ejecutar primero el proyecto:
 
 - [Informe de cobertura JaCoCo](pruebas/actual/jacoco/html/index.html).
 - [Resultados de pruebas JUnit](pruebas/actual/junit/index.html).

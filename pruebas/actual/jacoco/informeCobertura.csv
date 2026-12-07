@@ -82,7 +82,7 @@ app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel.registrar.new F
 app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel.cambiarEstado.new Function1() {...},0,57,0,0,0,5,0,1,0,1
 app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel.cargar.1.new FlowCollector() {...},0,59,0,8,0,7,0,5,0,1
 app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel.cargar.1.new Function4() {...},1,28,1,1,0,1,1,1,0,1
-app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel,19,654,17,57,0,69,17,33,0,11
+app,com.agencia.atenas.ui.oportunidades.detalle,DetalleViewModel,14,659,16,58,0,69,16,34,0,11
 app,com.agencia.atenas.data.usuarios,UsuarioRepository.ejecutivos..inlined.map.1.2.new ContinuationImpl() {...},16,7,0,0,0,0,1,1,1,1
 app,com.agencia.atenas.data.usuarios,UsuarioEntity,0,58,0,0,0,8,0,8,0,8
 app,com.agencia.atenas.data.usuarios,UsuarioRepository.observarCuentaActual..inlined.map.1.2.new ContinuationImpl() {...},0,23,0,0,0,0,0,2,0,2

@@ -14,6 +14,12 @@ class OportunidadRepositoryTest : BaseBackendTest() {
         try { operacion() } catch(e: Exception) { return e }
         throw AssertionError("La operación inválida debió rechazarse")
     }
+    /**
+     * Qué comprueba: Registra una acción automática, una gestión con pendiente y su resolución;
+     * consulta historiales y cierra la oportunidad.
+     * Resultado esperado: Las acciones automáticas no cuentan como seguimiento comercial, los
+     * historiales conservan vínculos y la resolución o el cierre retiran pendientes según las reglas.
+     */
     @Test fun historialRecordatoriosYResolucionesConservanRelaciones() = runBlocking {
         val repo=OportunidadRepository()
         fun gestion(accion:String,proxima:String="",fecha:String="") = SeguimientoEntity(

@@ -38,6 +38,11 @@ class PerfilApiTest {
 
     @After fun terminar() { servidor.stop(0) }
 
+    /**
+     * Qué comprueba: Un servidor HTTP ficticio local recibe una consulta Retrofit al perfil.
+     * Resultado esperado: La cabecera Basic enviada coincide y los campos JSON se convierten al
+     * perfil esperado sin usar el backend real.
+     */
     @Test fun consultaPerfilConBasicYLeeElFormatoDelBackend() = runBlocking {
         val basic = Credentials.basic("ejecutivo1", "clave ficticia", Charsets.UTF_8)
         val respuesta = api.perfil(basic)
@@ -50,6 +55,12 @@ class PerfilApiTest {
         assertEquals(1, perfil.activo)
     }
 
+    /**
+     * Qué comprueba: El servidor HTTP de prueba devuelve 401 al consultar perfil con credenciales
+     * incorrectas.
+     * Resultado esperado: Retrofit conserva el código 401 y no devuelve un perfil válido como cuerpo
+     * de éxito.
+     */
     @Test fun credencialesIncorrectasNoDevuelvenUnPerfil() = runBlocking {
         codigo = 401
         cuerpo = """{"mensaje":"Credenciales inválidas"}"""
@@ -58,6 +69,11 @@ class PerfilApiTest {
         assertNull(respuesta.body())
     }
 
+    /**
+     * Qué comprueba: El servidor de prueba entrega un perfil con activo igual a cero.
+     * Resultado esperado: La conversión mantiene ese cero para que la capa de autenticación pueda
+     * denegar el acceso.
+     */
     @Test fun conservaElPerfilInactivoParaQueElRepositorioRechaceElAcceso() = runBlocking {
         cuerpo = """{"usuario":"ejecutivo1","nombre":"Ejecutivo","rol":"EJECUTIVO","activo":0}"""
         assertEquals(0, requireNotNull(api.perfil("Basic ficticio").body()).activo)

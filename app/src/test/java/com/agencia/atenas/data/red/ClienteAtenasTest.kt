@@ -17,6 +17,12 @@ class ClienteAtenasTest : BaseBackendTest() {
         try { operacion() } catch(e: Exception) { return e }
         throw AssertionError("La operación inválida debió rechazarse")
     }
+    /**
+     * Qué comprueba: Simula HTTP 401, 403 y 500, una respuesta vacía y otra recibida tras cambiar de
+     * sesión.
+     * Resultado esperado: El cliente produce errores comprensibles y rechaza datos de una sesión
+     * anterior; cerrar sesión retira su identidad.
+     */
     @Test fun clienteTraduceErroresHTTPYRechazaRespuestasDeOtraSesion() = runBlocking {
         suspend fun respuesta(codigo:Int,texto:String):Exception = rechaza {
             ClienteAtenas.solicitar<String>{_,_->Response.error(codigo,texto.toResponseBody("application/json".toMediaType()))}

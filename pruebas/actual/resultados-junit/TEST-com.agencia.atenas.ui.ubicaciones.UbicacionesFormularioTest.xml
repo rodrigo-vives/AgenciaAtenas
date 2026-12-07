@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.ubicaciones.UbicacionesFormularioTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.697Z" hostname="DAROM" time="0.011">
+<testsuite name="com.agencia.atenas.ui.ubicaciones.UbicacionesFormularioTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:02.997Z" hostname="DAROM" time="0.01">
   <properties/>
-  <testcase name="reintentarCancelaLaConsultaAnteriorSinPublicarDatosAntiguos" classname="com.agencia.atenas.ui.ubicaciones.UbicacionesFormularioTest" time="0.008"/>
+  <testcase name="reintentarCancelaLaConsultaAnteriorSinPublicarDatosAntiguos" classname="com.agencia.atenas.ui.ubicaciones.UbicacionesFormularioTest" time="0.007"/>
   <testcase name="informaFalloYPermiteRecuperarConReintento" classname="com.agencia.atenas.ui.ubicaciones.UbicacionesFormularioTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.191Z" hostname="DAROM" time="0.268">
+<testsuite name="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:02.024Z" hostname="DAROM" time="0.362">
   <properties/>
-  <testcase name="crearValidaAntesDeEnviarYConservaLaEdicion" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.088"/>
-  <testcase name="crearFalloDeCargaYGuardadoNoPierdeBorrador" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.079"/>
-  <testcase name="crearRelacionaCatalogosYEnviaTodosLosCampos" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.101"/>
+  <testcase name="guardaEdicionEliminandoEspaciosSobrantes" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.078"/>
+  <testcase name="rechazaFormularioInvalidoSinEnviarDatos" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.061"/>
+  <testcase name="relacionaCatalogosYEnviaLosCamposDelFormulario" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.075"/>
+  <testcase name="cargaOportunidadYConservaCambiosDelBorrador" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.069"/>
+  <testcase name="informaErroresDeCargaYConservaBorradorAlGuardar" classname="com.agencia.atenas.ui.oportunidades.formulario.CrearViewModelTest" time="0.077"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

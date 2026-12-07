@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.inicio.InicioViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:06.499Z" hostname="DAROM" time="0.087">
+<testsuite name="com.agencia.atenas.ui.inicio.InicioViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:00.892Z" hostname="DAROM" time="0.238">
   <properties/>
-  <testcase name="resumenYAsignacionSeActualizanConLosDatos" classname="com.agencia.atenas.ui.inicio.InicioViewModelTest" time="0.087"/>
+  <testcase name="asignaResponsableYActualizaLaOportunidad" classname="com.agencia.atenas.ui.inicio.InicioViewModelTest" time="0.081"/>
+  <testcase name="informaErrorSiFallaLaAsignacion" classname="com.agencia.atenas.ui.inicio.InicioViewModelTest" time="0.076"/>
+  <testcase name="muestraResumenYEjecutivosDisponibles" classname="com.agencia.atenas.ui.inicio.InicioViewModelTest" time="0.08"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

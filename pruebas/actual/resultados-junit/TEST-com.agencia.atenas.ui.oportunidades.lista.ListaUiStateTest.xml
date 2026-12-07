@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.462Z" hostname="DAROM" time="0.007">
+<testsuite name="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:02.389Z" hostname="DAROM" time="0.008">
   <properties/>
-  <testcase name="ubicacionBuscaComunaRegionYRecintoSinDistinguirMayusculas" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.001"/>
+  <testcase name="ubicacionBuscaComunaRegionYRecintoSinDistinguirMayusculas" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.002"/>
   <testcase name="limpiarConservaDatosYRecuperaTodasLasOportunidades" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.001"/>
-  <testcase name="combinaTodosLosFiltrosSinConfundirNombresIguales" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.001"/>
+  <testcase name="combinaTodosLosFiltrosSinConfundirNombresIguales" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.002"/>
   <testcase name="rangoIncluyeExtremosYAdmiteUnSoloLimite" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.001"/>
   <testcase name="combinaNombreYEstadoYSuLimpiezaRecuperaRegistros" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.0"/>
   <testcase name="fechasInvalidasNoProducenResultadosEnganosos" classname="com.agencia.atenas.ui.oportunidades.lista.ListaUiStateTest" time="0.001"/>

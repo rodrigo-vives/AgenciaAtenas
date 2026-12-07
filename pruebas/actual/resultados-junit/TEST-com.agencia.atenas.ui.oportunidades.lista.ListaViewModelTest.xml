@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:07.471Z" hostname="DAROM" time="0.077">
+<testsuite name="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:02.400Z" hostname="DAROM" time="0.216">
   <properties/>
-  <testcase name="listaAplicaYRestableceFiltrosYRespetaRol" classname="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" time="0.077"/>
+  <testcase name="impideAlEjecutivoFiltrarPorOtroResponsable" classname="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" time="0.067"/>
+  <testcase name="cargaOportunidadesYActualizaFiltros" classname="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" time="0.061"/>
+  <testcase name="limpiaFiltrosSinEliminarOportunidades" classname="com.agencia.atenas.ui.oportunidades.lista.ListaViewModelTest" time="0.087"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

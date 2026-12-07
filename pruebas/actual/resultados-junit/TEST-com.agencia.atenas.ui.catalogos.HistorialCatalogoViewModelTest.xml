@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:05.838Z" hostname="DAROM" time="0.084">
+<testsuite name="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:48:00.023Z" hostname="DAROM" time="0.252">
   <properties/>
-  <testcase name="historialConsultaAmbosCatalogosYComunicaErrores" classname="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" time="0.084"/>
+  <testcase name="informaCuandoElRegistroNoExiste" classname="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" time="0.091"/>
+  <testcase name="cargaHistorialDeLaOrganizacion" classname="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" time="0.075"/>
+  <testcase name="cargaHistorialDelContacto" classname="com.agencia.atenas.ui.catalogos.HistorialCatalogoViewModelTest" time="0.086"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T03:29:05.649Z" hostname="DAROM" time="0.187">
+<testsuite name="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T23:47:59.501Z" hostname="DAROM" time="0.52">
   <properties/>
-  <testcase name="catalogoErrorConservaCamposParaReintentar" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.113"/>
-  <testcase name="catalogoValidaGuardaOrganizacionYContacto" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.074"/>
+  <testcase name="rechazaContactoSinOrganizacionValida" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.13"/>
+  <testcase name="limpiaComunaAlCambiarRegion" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.085"/>
+  <testcase name="rechazaOrganizacionSinNombre" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.083"/>
+  <testcase name="conservaBorradorYPermiteReintentarTrasError" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.073"/>
+  <testcase name="guardaContactoAsociadoAOrganizacion" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.071"/>
+  <testcase name="guardaOrganizacionYLimpiaFormulario" classname="com.agencia.atenas.ui.catalogos.CatalogoViewModelTest" time="0.078"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -2,24 +2,24 @@
 
 ## Resultado comprobado
 
-Fecha del resultado verificado: 03/12/2026. Tarea: `:app:verificarCobertura`.
+Fecha del resultado verificado: 06/12/2026. Tarea: `:app:verificarCobertura`.
 
 | Medida | Resultado |
 | --- | ---: |
-| Pruebas JUnit ejecutadas | 94 |
+| Pruebas JUnit ejecutadas | 115 |
 | Fallos / errores / omitidas | 0 / 0 / 0 |
 | Líneas de lógica cubiertas | 1563 |
 | Líneas de lógica medidas | 1660 |
 | Cobertura de líneas | **94,16 %** |
-| Ramas de lógica cubiertas | 774 de 942 |
-| Cobertura de ramas | **82,17 %** |
+| Ramas de lógica cubiertas | 775 de 942 |
+| Cobertura de ramas | **82,27 %** |
 | Mínimo exigido por la tarea | 80 % en líneas y ramas |
 
-Los porcentajes son `1563 / 1660 × 100` para líneas y `774 / 942 × 100` para ramas. No se calculan contando pruebas ni archivos. El HTML/XML de JaCoCo y el registro de Gradle son la evidencia; este documento explica la medición y no reemplaza esos informes.
+Los porcentajes son `1563 / 1660 × 100` para líneas y `775 / 942 × 100` para ramas. No se calculan contando pruebas ni archivos. El HTML/XML de JaCoCo y el registro de Gradle son la evidencia; este documento explica la medición y no reemplaza esos informes.
 
 ## Ejemplo ya generado para revisar
 
-En la raíz del proyecto, junto a `app`, la carpeta **[pruebas/](pruebas/README.md)** contiene una ejecución completa realizada el **03/12/2026 a las 00:30**. Se conserva como ejemplo ya ejecutado, con sus informes y registro, para que el docente pueda consultarlo sin depender únicamente de esta explicación.
+En la raíz del proyecto, junto a `app`, la carpeta **[pruebas/](pruebas/README.md)** contiene una ejecución completa realizada el **06/12/2026 a las 20:48**. Se conserva como ejemplo ya ejecutado, con sus informes y registro, para que el docente pueda consultarlo sin depender únicamente de esta explicación.
 
 | Evidencia incluida | Enlace |
 | --- | --- |
@@ -44,6 +44,109 @@ La selección está declarada en `app/build.gradle.kts`, variable `clasesLogica`
 Se excluyen las pantallas y componentes Compose (presentación), código generado por Android/Room y `data/base` junto con los repositorios `*LocalRepository`, conservados como implementación histórica que la app ya no usa. Las pruebas instrumentales de Room siguen separadas en `androidTest` y no se contabilizan como pruebas unitarias JVM.
 
 El umbral del 80 % se aplica por separado a **líneas y ramas** del conjunto declarado. Los dos límites deben pasar. Esta medición no afirma un 100 % de la app, cobertura de interfaz ni del servidor SQL. Se mantiene la misma selección de clases que en la primera medición: el aumento de ramas se consiguió añadiendo casos, sin retirar lógica del informe.
+
+## Estudiar y demostrar las pruebas de UI
+
+El 06/12/2026 se separaron nueve archivos de pruebas de UI: el total pasó de 94 a 115 casos. Se conservaron los escenarios, sin cambiar el código de producción, las pruebas de data/utils ni el alcance de JaCoCo. La cantidad de casos no es el porcentaje de cobertura. No se necesita regenerar el APK por cambios exclusivos en src/test.
+
+Los comentarios del código explican preparación, acción y comprobación. BaseBackendTest también está comentado: prepara una API ficticia antes de cada caso y limpia sus datos y ViewModels al terminar. Los tests no escriben en MySQL real.
+
+- `@Test`: método independiente que JUnit puede ejecutar con el triángulo verde.
+- `runBlocking`: permite realizar llamadas suspendidas dentro del test.
+- `conservar(...)`: registra el ViewModel para liberarlo después del caso.
+- `vm.uiState.value`: estado que la pantalla leería; aquí no se abre el emulador.
+- `assertEquals(esperado, obtenido)`: compara ambos valores.
+- `assertTrue`, `assertFalse`, `assertNull`: comprueban condiciones o ausencia de valor.
+- `coEvery ... returns/throws`: MockK simula una respuesta o un fallo; no se cambia el servidor real.
+
+### Casos separados para exponer
+
+Rutas relativas a `app/src/test/java/com/agencia/atenas/ui/`:
+
+**catalogos/CatalogoViewModelTest.kt**
+
+```text
+rechazaOrganizacionSinNombre()
+guardaOrganizacionYLimpiaFormulario()
+limpiaComunaAlCambiarRegion()
+rechazaContactoSinOrganizacionValida()
+guardaContactoAsociadoAOrganizacion()
+conservaBorradorYPermiteReintentarTrasError()
+```
+
+**catalogos/HistorialCatalogoViewModelTest.kt**
+
+```text
+cargaHistorialDelContacto()
+cargaHistorialDeLaOrganizacion()
+informaCuandoElRegistroNoExiste()
+```
+
+**inicio/InicioViewModelTest.kt**
+
+```text
+muestraResumenYEjecutivosDisponibles()
+asignaResponsableYActualizaLaOportunidad()
+informaErrorSiFallaLaAsignacion()
+```
+
+**login/LoginViewModelTest.kt**
+
+```text
+rechazaUsuarioYContrasenaVacios()
+informaCredencialesIncorrectasSinNavegar()
+conservaUsuarioSiFallaLaConexion()
+iniciaSesionLimpiaContrasenaYActualizaDatos()
+```
+
+**oportunidades/detalle/DetalleViewModelTest.kt**
+
+```text
+validaYGuardaGestionSinProximaAccion()
+exigeDatosAlProgramarUnaProximaAccion()
+limpiaLaProgramacionAlDesactivarla()
+guardaGestionConProximaAccion()
+preparaYResuelvePendienteSinPerderBorrador()
+conservaGestionSiFallaElGuardado()
+cambiaEstadoYConservaElAnteriorSiEsRechazado()
+informaErroresDeCargaYOportunidadNoDisponible()
+```
+
+**oportunidades/formulario/CrearViewModelTest.kt**
+
+```text
+rechazaFormularioInvalidoSinEnviarDatos()
+cargaOportunidadYConservaCambiosDelBorrador()
+guardaEdicionEliminandoEspaciosSobrantes()
+relacionaCatalogosYEnviaLosCamposDelFormulario()
+informaErroresDeCargaYConservaBorradorAlGuardar()
+```
+
+**oportunidades/lista/ListaViewModelTest.kt**
+
+```text
+cargaOportunidadesYActualizaFiltros()
+limpiaFiltrosSinEliminarOportunidades()
+impideAlEjecutivoFiltrarPorOtroResponsable()
+```
+
+**oportunidades/resultado/ResultadoViewModelTest.kt**
+
+```text
+rechazaResultadoIncompleto()
+conservaBorradorSiFallaElGuardado()
+guardaIndicadoresLimpiaFormularioYActualizaEstado()
+```
+
+**perfil/PerfilViewModelTest.kt**
+
+```text
+muestraUsuarioYOportunidadesVisibles()
+actualizaPerfilYContadorCuandoCambianLosDatos()
+limpiaPerfilAlCerrarSesion()
+```
+
+Para demostrar un caso: explicar su nombre, señalar los datos de preparación, ejecutar con el triángulo y leer sus comprobaciones. Si el profesor cambia una condición, ejecutar el caso relacionado y explicar el fallo antes de corregirlo. Un test verde verifica sus comprobaciones; no demuestra por sí solo todo el funcionamiento de la aplicación.
 
 ## Carpeta de pruebas
 

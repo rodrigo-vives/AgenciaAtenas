@@ -9,6 +9,12 @@ import org.junit.Test
 import java.io.File
 
 class EvidenciaRepositoryTest : BaseBackendTest() {
+    /**
+     * Qué comprueba: Prepara capturas en un directorio de prueba, cancela una y confirma otra con
+     * contenido.
+     * Resultado esperado: Los pendientes no se listan como fotos, la cancelación elimina su archivo y
+     * la foto confirmada se conserva incluso con otra instancia del repositorio.
+     */
     @Test fun repositorioConfirmaFotosYCancelaArchivosPendientes() = runBlocking {
         val repo=EvidenciaRepository(app)
         assertTrue(repo.listar(1).isEmpty())
@@ -28,6 +34,11 @@ class EvidenciaRepositoryTest : BaseBackendTest() {
     }
 
 
+    /**
+     * Qué comprueba: Intenta confirmar una foto sin contenido y operar sobre un archivo fuera de la
+     * captura autorizada.
+     * Resultado esperado: La foto vacía se rechaza y retira, pero el archivo ajeno permanece intacto.
+     */
     @Test fun repositorioRechazaCapturaVaciaYUnaRutaAjena() = runBlocking {
         val repo=EvidenciaRepository(app)
         val vacia=repo.preparar(1)

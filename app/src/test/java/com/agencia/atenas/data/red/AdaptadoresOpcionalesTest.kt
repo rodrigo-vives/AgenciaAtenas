@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AdaptadoresOpcionalesTest : BaseBackendTest() {
+    /**
+     * Qué comprueba: Lee una oportunidad sin organización ni contacto y sin usuario relacionado
+     * disponible.
+     * Resultado esperado: Mantiene relaciones nulas y textos vacíos, con una etiqueta de usuario
+     * desconocido en vez de inventar datos.
+     */
     @Test fun detalleSinRelacionesNoInventaEtiquetasNiContactos() {
         val fila=ops.single().deepCopy()
         fila.add("id_organizacion",com.google.gson.JsonNull.INSTANCE)
@@ -24,6 +30,12 @@ class AdaptadoresOpcionalesTest : BaseBackendTest() {
         assertEquals("",detalle.medioContactoPreferente)
     }
 
+    /**
+     * Qué comprueba: Proporciona usuarios, organizaciones y contactos con otra fila al principio de
+     * cada lista.
+     * Resultado esperado: El adaptador encuentra las relaciones por ID, no tomando simplemente el
+     * primer elemento.
+     */
     @Test fun detalleBuscaPorIdAunqueLaPrimeraRelacionNoCoincida() {
         val org=orgs.single().organizacion()
         val contacto=contactos.single().contacto()
@@ -35,6 +47,11 @@ class AdaptadoresOpcionalesTest : BaseBackendTest() {
         assertEquals("admin",detalle.responsable)
     }
 
+    /**
+     * Qué comprueba: Lee valores JSON ausentes, nulos, extremos de Int y números fuera de rango.
+     * Resultado esperado: Respeta vacíos y nulos, admite los límites y rechaza IDs obligatorios
+     * ausentes o números que desbordarían Int.
+     */
     @Test fun clavesAusentesNulasYLimitesNumericosSeDistinguen() {
         val fila=json("""{"nulo":null,"minimo":-2147483648,"maximo":2147483647,"fuera":-2147483649}""")
         assertEquals("",fila.texto("nulo"))

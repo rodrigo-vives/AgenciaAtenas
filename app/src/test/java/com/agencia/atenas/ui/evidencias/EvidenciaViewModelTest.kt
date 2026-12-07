@@ -20,6 +20,13 @@ class EvidenciaViewModelTest : BaseBackendTest() {
         }
         return fotos
     }
+    // Simula archivos: preparar abre una captura, otra preparación se rechaza y terminar confirma una sola foto. SavedStateHandle conserva la captura pendiente; tras confirmar debe quedar limpio.
+    /**
+     * Qué comprueba: Prepara una fotografía con archivos simulados, intenta abrir otra captura y
+     * confirma la primera.
+     * Resultado esperado: Se bloquea la captura duplicada, se publica una sola foto y se limpia la
+     * ruta pendiente, incluso si se repite terminar.
+     */
     @Test fun viewModelCoordinaCapturaYEvitaDuplicarla() {
         val fotos=simularArchivos();val guardado=SavedStateHandle()
         val vm=conservar(EvidenciaViewModel(app,guardado));vm.cargar(1)
@@ -39,6 +46,13 @@ class EvidenciaViewModelTest : BaseBackendTest() {
     }
 
 
+    // Prueba cancelación, cámara no disponible y error del repositorio. Cada salida debe comunicar lo ocurrido y retirar el estado ocupado y la ruta pendiente.
+    /**
+     * Qué comprueba: Simula cancelación, cámara no disponible y un error al finalizar en el
+     * repositorio.
+     * Resultado esperado: Cada caso informa lo ocurrido sin dejar el estado ocupado ni una captura
+     * pendiente.
+     */
     @Test fun viewModelCancelaYLimpiaElEstadoInclusoSiFallaLaCamara() {
         simularArchivos();val guardado=SavedStateHandle()
         val vm=conservar(EvidenciaViewModel(app,guardado))

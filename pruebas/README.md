@@ -4,7 +4,7 @@ Esta carpeta está en la raíz del proyecto y no está excluida por el `.gitigno
 
 ## Ejemplo ya ejecutado
 
-La carpeta [actual](actual/) conserva una ejecución completa del **03/12/2026 a las 00:30**, con **94 pruebas aprobadas**, **94,16 % de líneas** y **82,17 % de ramas**. Es un resultado ya generado, no una simulación del informe ni una afirmación basada solo en el README.
+La carpeta [actual](actual/) conserva una ejecución completa del **06/12/2026 a las 20:48**, con **115 pruebas aprobadas**, **94,16 % de líneas** y **82,27 % de ramas**. Es un resultado ya generado, no una simulación del informe ni una afirmación basada solo en el README.
 
 - [Abrir informe JaCoCo](actual/jacoco/html/index.html): cobertura por paquete, clase y línea.
 - [Abrir resultados JUnit](actual/junit/index.html): pruebas ejecutadas y sus resultados.
